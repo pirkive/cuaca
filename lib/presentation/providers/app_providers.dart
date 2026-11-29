@@ -77,10 +77,19 @@ class WeatherForecastNotifier extends AsyncNotifier<WeatherForecast> {
     if (repo.isManualRefreshOnCooldown(location.adm4)) {
       return false; // Masih dalam jeda 60 detik
     }
-    state = const AsyncLoading();
-    state = await AsyncValue.guard(
+
+    // Pertahankan data yang sudah tampil di layar selama refresh agar UI tidak berkedip kosong
+    final hadData = state.hasValue;
+    if (!hadData) {
+      state = const AsyncLoading();
+    }
+
+    final nextState = await AsyncValue.guard(
       () => repo.getForecast(location, forceRefresh: true),
     );
+    if (ref.mounted) {
+      state = nextState;
+    }
     return true;
   }
 }
@@ -172,3 +181,65 @@ final cacheStatsProvider =
       final repo = ref.read(weatherRepositoryProvider);
       return repo.getCacheStats();
     });
+
+// --- BMKG CONNECTION TEST STATE (Untuk Halaman Setelan) ---
+
+class BmkgConnectionTestState {
+  final bool isTesting;
+  final BmkgPingResult? lastResult;
+  final DateTime? testedAt;
+
+  const BmkgConnectionTestState({
+    this.isTesting = false,
+    this.lastResult,
+    this.testedAt,
+  });
+}
+
+class BmkgConnectionTestNotifier extends Notifier<BmkgConnectionTestState> {
+  @override
+  BmkgConnectionTestState build() => const BmkgConnectionTestState();
+
+  Future<BmkgPingResult> runPingTest() async {
+    state = BmkgConnectionTestState(
+      isTesting: true,
+      lastResult: state.lastResult,
+      testedAt: state.testedAt,
+    );
+
+    try {
+      final activeAdm4 =
+          ref.read(activeLocationProvider).value?.adm4 ?? '16.71.04.1003';
+      final result = await ref
+          .read(weatherRepositoryProvider)
+          .testBmkgConnection(adm4: activeAdm4);
+      if (ref.mounted) {
+        state = BmkgConnectionTestState(
+          isTesting: false,
+          lastResult: result,
+          testedAt: DateTime.now(),
+        );
+      }
+      return result;
+    } catch (_) {
+      const fallback = (
+        isConnected: false,
+        latencyMs: 0,
+        message: 'Gagal menjalankan uji koneksi ke server BMKG.',
+      );
+      if (ref.mounted) {
+        state = BmkgConnectionTestState(
+          isTesting: false,
+          lastResult: fallback,
+          testedAt: DateTime.now(),
+        );
+      }
+      return fallback;
+    }
+  }
+}
+
+final bmkgConnectionTestProvider =
+    NotifierProvider<BmkgConnectionTestNotifier, BmkgConnectionTestState>(
+      BmkgConnectionTestNotifier.new,
+    );

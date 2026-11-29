@@ -24,6 +24,8 @@ class FavoritesScreen extends ConsumerWidget {
     final favoritesAsync = ref.watch(favoritesProvider);
     final settings =
         ref.watch(userSettingsProvider).value ?? const UserSettings();
+    final isOfflineMode =
+        ref.watch(weatherForecastProvider).value?.isOfflineMode ?? false;
 
     return favoritesAsync.when(
       loading: () => const Center(
@@ -167,11 +169,11 @@ class FavoritesScreen extends ConsumerWidget {
                       size: 20,
                     ),
                     const SizedBox(width: 10),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
+                          const Text(
                             'DATA ADM4 BMKG AKTIF',
                             style: TextStyle(
                               color: FigmaColors.textPrimary,
@@ -180,10 +182,12 @@ class FavoritesScreen extends ConsumerWidget {
                               letterSpacing: 0.5,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
-                            'Sinkron: Hari ini, 09:30 WIB',
-                            style: TextStyle(
+                            isOfflineMode
+                                ? 'Mode offline aktif • Data tersimpan lokal'
+                                : 'Sinkron: Data BMKG terbuka aktif',
+                            style: const TextStyle(
                               color: FigmaColors.textSecondary,
                               fontSize: 11,
                             ),
@@ -197,16 +201,24 @@ class FavoritesScreen extends ConsumerWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: FigmaColors.cyanAccent.withValues(alpha: 0.14),
+                        color: (isOfflineMode
+                                ? FigmaColors.amberAccent
+                                : FigmaColors.cyanAccent)
+                            .withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: FigmaColors.cyanAccent.withValues(alpha: 0.35),
+                          color: (isOfflineMode
+                                  ? FigmaColors.amberAccent
+                                  : FigmaColors.cyanAccent)
+                              .withValues(alpha: 0.35),
                         ),
                       ),
-                      child: const Text(
-                        'ONLINE',
+                      child: Text(
+                        isOfflineMode ? 'OFFLINE' : 'ONLINE',
                         style: TextStyle(
-                          color: FigmaColors.cyanAccent,
+                          color: isOfflineMode
+                              ? FigmaColors.amberAccent
+                              : FigmaColors.cyanAccent,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.5,

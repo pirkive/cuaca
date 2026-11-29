@@ -197,6 +197,17 @@ class AppDatabase {
     return rows.isNotEmpty ? rows.first : null;
   }
 
+  /// Mengambil entri cache cuaca terakhir dari SQLite jika cache wilayah spesifik belum ada.
+  Future<CacheRow?> getLatestWeatherCache() async {
+    final db = await database;
+    final rows = await db.query(
+      'weather_cache',
+      orderBy: 'fetched_at DESC',
+      limit: 1,
+    );
+    return rows.isNotEmpty ? rows.first : null;
+  }
+
   Future<void> clearWeatherCache() async {
     final db = await database;
     await db.delete('weather_cache');

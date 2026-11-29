@@ -24,6 +24,29 @@ class ChartScreen extends ConsumerStatefulWidget {
 class _ChartScreenState extends ConsumerState<ChartScreen> {
   int _selectedDayIndex = 0; // 0 = Hari Ini, 1 = Besok
   int _highlightedPointIndex = 0;
+  bool _isRefreshing = false;
+
+  Future<void> _handleManualRefresh(BuildContext context) async {
+    if (_isRefreshing) return;
+    setState(() => _isRefreshing = true);
+    try {
+      final ok = await ref
+          .read(weatherForecastProvider.notifier)
+          .refreshManual();
+      if (!ok && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Data cuaca masih terbaru.'),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isRefreshing = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -137,22 +160,20 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                   ),
                   _RoundActionButton(
                     icon: Icons.refresh_rounded,
-                    onTap: () async {
-                      final ok = await ref
-                          .read(weatherForecastProvider.notifier)
-                          .refreshManual();
-                      if (!ok && context.mounted) {
-                        ScaffoldMessenger.of(context).showSnackBar(
-                          const SnackBar(
-                            content: Text('Data cuaca masih terbaru.'),
-                            duration: Duration(seconds: 2),
-                          ),
-                        );
-                      }
-                    },
+                    isLoading: _isRefreshing,
+                    onTap: () => _handleManualRefresh(context),
                   ),
                 ],
               ),
+
+              if (forecast.isOfflineMode) ...[
+                const SizedBox(height: 12),
+                OfflineModeBanner(
+                  forecast: forecast,
+                  isRetrying: _isRefreshing,
+                  onRetry: () => _handleManualRefresh(context),
+                ),
+              ],
 
               const SizedBox(height: 16),
 
@@ -556,13 +577,18 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
 class _RoundActionButton extends StatelessWidget {
   final IconData icon;
   final VoidCallback onTap;
+  final bool isLoading;
 
-  const _RoundActionButton({required this.icon, required this.onTap});
+  const _RoundActionButton({
+    required this.icon,
+    required this.onTap,
+    this.isLoading = false,
+  });
 
   @override
   Widget build(BuildContext context) {
     return GestureDetector(
-      onTap: onTap,
+      onTap: isLoading ? null : onTap,
       child: Container(
         width: 40,
         height: 40,
@@ -571,7 +597,15 @@ class _RoundActionButton extends StatelessWidget {
           shape: BoxShape.circle,
           border: Border.all(color: FigmaColors.borderSubtle),
         ),
-        child: Icon(icon, color: FigmaColors.textPrimary, size: 18),
+        child: isLoading
+            ? const Padding(
+                padding: EdgeInsets.all(10),
+                child: CircularProgressIndicator(
+                  strokeWidth: 2,
+                  color: FigmaColors.cyanAccent,
+                ),
+              )
+            : Icon(icon, color: FigmaColors.textPrimary, size: 18),
       ),
     );
   }

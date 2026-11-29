@@ -97,6 +97,52 @@ class WeatherLocation {
     }
     return 'WIB';
   }
+
+  /// Membuat [WeatherLocation] dari entitas lokasi wilayah lokal/favorit.
+  factory WeatherLocation.fromRegion({
+    required String adm4,
+    required String village,
+    required String district,
+    required String city,
+    required String province,
+    required double lat,
+    required double lon,
+  }) {
+    final timezone = _inferTimezoneOffset(province: province, lon: lon);
+    return WeatherLocation(
+      adm4: adm4,
+      village: village,
+      district: district,
+      city: city,
+      province: province,
+      timezone: timezone,
+      lat: lat,
+      lon: lon,
+    );
+  }
+
+  static String _inferTimezoneOffset({
+    required String province,
+    required double lon,
+  }) {
+    final prov = province.toLowerCase();
+    if (prov.contains('papua') ||
+        prov.contains('maluku') ||
+        lon >= 127.0) {
+      return '+0900';
+    }
+    if (prov.contains('bali') ||
+        prov.contains('nusa tenggara') ||
+        prov.contains('sulawesi') ||
+        prov.contains('gorontalo') ||
+        prov.contains('kalimantan timur') ||
+        prov.contains('kalimantan selatan') ||
+        prov.contains('kalimantan utara') ||
+        lon >= 114.5) {
+      return '+0800';
+    }
+    return '+0700';
+  }
 }
 
 @immutable
@@ -188,6 +234,9 @@ class WeatherForecast {
   final DateTime analysisDate;
   final DateTime fetchedAt;
   final bool isFromCache;
+  final bool isOfflineMode;
+  final bool isMockFallback;
+  final String? offlineReason;
   final bool isApproximateLocation;
 
   const WeatherForecast({
@@ -196,6 +245,9 @@ class WeatherForecast {
     required this.analysisDate,
     required this.fetchedAt,
     this.isFromCache = false,
+    this.isOfflineMode = false,
+    this.isMockFallback = false,
+    this.offlineReason,
     this.isApproximateLocation = false,
   });
 
@@ -204,6 +256,9 @@ class WeatherForecast {
     Map<String, dynamic> json, {
     DateTime? fetchedAt,
     bool isFromCache = false,
+    bool isOfflineMode = false,
+    bool isMockFallback = false,
+    String? offlineReason,
     bool isApproximateLocation = false,
   }) {
     final dataList = json['data'];
@@ -254,6 +309,9 @@ class WeatherForecast {
       analysisDate: parsedAnalysisDate ?? DateTime.now(),
       fetchedAt: fetchedAt ?? DateTime.now(),
       isFromCache: isFromCache,
+      isOfflineMode: isOfflineMode,
+      isMockFallback: isMockFallback,
+      offlineReason: offlineReason,
       isApproximateLocation: isApproximateLocation,
     );
   }
@@ -301,13 +359,23 @@ class WeatherForecast {
     }).toList();
   }
 
-  WeatherForecast copyWith({bool? isFromCache, bool? isApproximateLocation}) {
+  WeatherForecast copyWith({
+    WeatherLocation? location,
+    bool? isFromCache,
+    bool? isOfflineMode,
+    bool? isMockFallback,
+    String? offlineReason,
+    bool? isApproximateLocation,
+  }) {
     return WeatherForecast(
-      location: location,
+      location: location ?? this.location,
       slots: slots,
       analysisDate: analysisDate,
       fetchedAt: fetchedAt,
       isFromCache: isFromCache ?? this.isFromCache,
+      isOfflineMode: isOfflineMode ?? this.isOfflineMode,
+      isMockFallback: isMockFallback ?? this.isMockFallback,
+      offlineReason: offlineReason ?? this.offlineReason,
       isApproximateLocation:
           isApproximateLocation ?? this.isApproximateLocation,
     );

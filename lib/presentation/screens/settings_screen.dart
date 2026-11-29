@@ -16,8 +16,6 @@ class SettingsScreen extends ConsumerStatefulWidget {
 }
 
 class _SettingsScreenState extends ConsumerState<SettingsScreen> {
-  bool _isTestingConnection = false;
-
   @override
   Widget build(BuildContext context) {
     final activeLoc =
@@ -35,12 +33,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ref.watch(userSettingsProvider).value ?? const UserSettings();
     final cacheStatsAsync = ref.watch(cacheStatsProvider);
     final favorites = ref.watch(favoritesProvider).value ?? const [];
-    final timezoneLabel =
-        ref.watch(weatherForecastProvider).value?.location.timezoneLabel ??
-        'WIB';
+    final forecast = ref.watch(weatherForecastProvider).value;
+    final connectionTest = ref.watch(bmkgConnectionTestProvider);
+    final timezoneLabel = forecast?.location.timezoneLabel ?? 'WIB';
     final initials = activeLoc.shortCityName.length >= 2
         ? activeLoc.shortCityName.substring(0, 2).toUpperCase()
         : 'PL';
+
+    final statusSummary = _resolveSyncStatus(
+      connectionTest: connectionTest,
+      isOfflineMode: forecast?.isOfflineMode ?? false,
+      hasForecast: forecast != null,
+    );
+    final activeCardSubtitle = _resolveActiveLocationSubtitle(
+      province: activeLoc.province,
+      connectionTest: connectionTest,
+      isOfflineMode: forecast?.isOfflineMode ?? false,
+    );
 
     return SingleChildScrollView(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 32),
@@ -183,7 +192,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       ),
                       const SizedBox(height: 3),
                       Text(
-                        '${activeLoc.province} • Terhubung BMKG',
+                        activeCardSubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
                         style: const TextStyle(
@@ -557,10 +566,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 20),
 
           // 5. GROUP 3: SINKRONISASI & CACHE
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
-              Text(
+              const Text(
                 'SINKRONISASI & CACHE',
                 style: TextStyle(
                   color: FigmaColors.neonPink,
@@ -571,12 +580,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               Row(
                 children: [
-                  Icon(Icons.circle, color: FigmaColors.greenAccent, size: 8),
-                  SizedBox(width: 5),
+                  Icon(Icons.circle, color: statusSummary.color, size: 8),
+                  const SizedBox(width: 5),
                   Text(
-                    'Aktif',
+                    statusSummary.label,
                     style: TextStyle(
-                      color: FigmaColors.greenAccent,
+                      color: statusSummary.color,
                       fontSize: 11.5,
                       fontWeight: FontWeight.w600,
                     ),
@@ -623,14 +632,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         ),
                       ),
                       data: (stats) {
-                        final count = stats.cachedCount > 0
-                            ? stats.cachedCount
-                            : favorites.length;
-                        final sizeStr = stats.approximateBytes > 0
-                            ? WeatherFormatter.formatBytes(
-                                stats.approximateBytes,
-                              )
-                            : '14.2 KB';
+                        final count = stats.cachedCount;
+                        final sizeStr = WeatherFormatter.formatBytes(
+                          stats.approximateBytes,
+                        );
                         return Text(
                           '$count Wilayah ADM4 ($sizeStr)',
                           style: const TextStyle(
@@ -685,7 +690,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     const SizedBox(width: 10),
                     Expanded(
                       child: GestureDetector(
-                        onTap: _isTestingConnection
+                        onTap: connectionTest.isTesting
                             ? null
                             : _handleTestConnection,
                         child: Container(
@@ -702,7 +707,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
-                              if (_isTestingConnection)
+                              if (connectionTest.isTesting)
                                 const SizedBox(
                                   width: 14,
                                   height: 14,
@@ -719,7 +724,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 ),
                               const SizedBox(width: 6),
                               Text(
-                                _isTestingConnection
+                                connectionTest.isTesting
                                     ? 'Menguji...'
                                     : 'Uji Koneksi BMKG',
                                 style: const TextStyle(
@@ -735,6 +740,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     ),
                   ],
                 ),
+                if (connectionTest.lastResult != null) ...[
+                  const SizedBox(height: 12),
+                  _ConnectionTestResultCard(
+                    result: connectionTest.lastResult!,
+                    testedAt: connectionTest.testedAt,
+                  ),
+                ],
               ],
             ),
           ),
@@ -897,6 +909,48 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     );
   }
 
+  ({String label, Color color}) _resolveSyncStatus({
+    required BmkgConnectionTestState connectionTest,
+    required bool isOfflineMode,
+    required bool hasForecast,
+  }) {
+    if (connectionTest.isTesting) {
+      return (label: 'Menguji...', color: FigmaColors.cyanAccent);
+    }
+    final result = connectionTest.lastResult;
+    if (result != null) {
+      return result.isConnected
+          ? (
+              label: 'Aktif • ${result.latencyMs} ms',
+              color: FigmaColors.greenAccent,
+            )
+          : (label: 'Tidak Terhubung', color: FigmaColors.neonCoral);
+    }
+    if (isOfflineMode) {
+      return (label: 'Mode Offline', color: FigmaColors.amberAccent);
+    }
+    if (hasForecast) {
+      return (label: 'Aktif', color: FigmaColors.greenAccent);
+    }
+    return (label: 'Siap', color: FigmaColors.textSecondary);
+  }
+
+  String _resolveActiveLocationSubtitle({
+    required String province,
+    required BmkgConnectionTestState connectionTest,
+    required bool isOfflineMode,
+  }) {
+    final result = connectionTest.lastResult;
+    if (result != null) {
+      return result.isConnected
+          ? '$province • Terhubung BMKG (${result.latencyMs} ms)'
+          : '$province • Koneksi BMKG terputus';
+    }
+    return isOfflineMode
+        ? '$province • Mode Offline'
+        : '$province • Terhubung BMKG';
+  }
+
   Future<void> _updateSettings(UserSettings next) async {
     await ref.read(userSettingsProvider.notifier).updateSettings(next);
   }
@@ -915,12 +969,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   Future<void> _handleTestConnection() async {
-    setState(() => _isTestingConnection = true);
     final result = await ref
-        .read(weatherRepositoryProvider)
-        .testBmkgConnection();
+        .read(bmkgConnectionTestProvider.notifier)
+        .runPingTest();
     if (mounted) {
-      setState(() => _isTestingConnection = false);
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           content: Text(result.message),
@@ -931,6 +983,85 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ),
       );
     }
+  }
+}
+
+class _ConnectionTestResultCard extends StatelessWidget {
+  final ({bool isConnected, int latencyMs, String message}) result;
+  final DateTime? testedAt;
+
+  const _ConnectionTestResultCard({
+    required this.result,
+    this.testedAt,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final accent =
+        result.isConnected ? FigmaColors.greenAccent : FigmaColors.neonCoral;
+    final statusTitle = result.isConnected
+        ? 'Status Server BMKG: Aktif'
+        : 'Status Server BMKG: Tidak Terhubung';
+    final detailText = result.isConnected
+        ? 'api.bmkg.go.id • Waktu respons: ${result.latencyMs} ms'
+        : result.message;
+
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      decoration: BoxDecoration(
+        color: FigmaColors.bgDark.withValues(alpha: 0.55),
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: accent.withValues(alpha: 0.35)),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.center,
+        children: [
+          Icon(
+            result.isConnected
+                ? Icons.check_circle_outline_rounded
+                : Icons.error_outline_rounded,
+            color: accent,
+            size: 18,
+          ),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  statusTitle,
+                  style: TextStyle(
+                    color: accent,
+                    fontSize: 12,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  detailText,
+                  style: const TextStyle(
+                    color: FigmaColors.textSecondary,
+                    fontSize: 11,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          if (testedAt != null) ...[
+            const SizedBox(width: 8),
+            Text(
+              WeatherFormatter.formatHour(testedAt!),
+              style: const TextStyle(
+                color: FigmaColors.textMuted,
+                fontSize: 10.5,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ],
+        ],
+      ),
+    );
   }
 }
 

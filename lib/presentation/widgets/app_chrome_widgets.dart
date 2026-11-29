@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/utils/weather_formatter.dart';
 import '../../domain/entities/location_and_settings.dart';
+import '../../domain/entities/weather_entities.dart';
 
 /// Warna token utama sesuai desain Figma
 class FigmaColors {
@@ -288,6 +290,85 @@ class FloatingBottomNavBar extends StatelessWidget {
             );
           }),
         ),
+      ),
+    );
+  }
+}
+
+/// Banner indikator Mode Offline yang dipakai bersama di tab Beranda dan Grafik.
+class OfflineModeBanner extends StatelessWidget {
+  final WeatherForecast forecast;
+  final VoidCallback? onRetry;
+  final bool isRetrying;
+
+  const OfflineModeBanner({
+    super.key,
+    required this.forecast,
+    this.onRetry,
+    this.isRetrying = false,
+  });
+
+  @override
+  Widget build(BuildContext context) {
+    final description = forecast.isMockFallback
+        ? 'Mode Offline • Menampilkan data cadangan lokal (cache kosong)'
+        : 'Mode Offline • Menampilkan data tersimpan (${WeatherFormatter.formatHourWithZone(forecast.fetchedAt, forecast.location.timezoneLabel)})';
+
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(
+        color: FigmaColors.surfaceDark,
+        borderRadius: BorderRadius.circular(14),
+        border: Border.all(
+          color: FigmaColors.amberAccent.withValues(alpha: 0.4),
+        ),
+      ),
+      child: Row(
+        children: [
+          const Icon(
+            Icons.offline_bolt_rounded,
+            color: FigmaColors.amberAccent,
+            size: 16,
+          ),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              description,
+              style: const TextStyle(
+                color: FigmaColors.textSecondary,
+                fontSize: 11.5,
+                fontWeight: FontWeight.w500,
+              ),
+            ),
+          ),
+          if (onRetry != null) ...[
+            const SizedBox(width: 8),
+            GestureDetector(
+              onTap: isRetrying ? null : onRetry,
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                decoration: BoxDecoration(
+                  color: FigmaColors.amberAccent.withValues(alpha: 0.14),
+                  borderRadius: BorderRadius.circular(10),
+                ),
+                child: isRetrying
+                    ? const SizedBox(
+                        width: 12,
+                        height: 12,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 1.8,
+                          color: FigmaColors.amberAccent,
+                        ),
+                      )
+                    : const Icon(
+                        Icons.refresh_rounded,
+                        color: FigmaColors.amberAccent,
+                        size: 14,
+                      ),
+              ),
+            ),
+          ],
+        ],
       ),
     );
   }

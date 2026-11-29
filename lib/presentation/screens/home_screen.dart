@@ -21,6 +21,31 @@ class HomeScreen extends ConsumerStatefulWidget {
 
 class _HomeScreenState extends ConsumerState<HomeScreen> {
   int _selectedSlotIndex = 0;
+  bool _isRetryingOffline = false;
+
+  Future<void> _handleManualRefresh(BuildContext context) async {
+    if (_isRetryingOffline) return;
+    setState(() => _isRetryingOffline = true);
+    try {
+      final refreshed = await ref
+          .read(weatherForecastProvider.notifier)
+          .refreshManual();
+      if (!refreshed && context.mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text(
+              'Data masih terbaru. Tunggu sebentar sebelum refresh ulang.',
+            ),
+            duration: Duration(seconds: 2),
+          ),
+        );
+      }
+    } finally {
+      if (mounted) {
+        setState(() => _isRetryingOffline = false);
+      }
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -55,63 +80,20 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
         return RefreshIndicator(
           color: FigmaColors.neonPink,
           backgroundColor: FigmaColors.surfaceDark,
-          onRefresh: () async {
-            final refreshed = await ref
-                .read(weatherForecastProvider.notifier)
-                .refreshManual();
-            if (!refreshed && context.mounted) {
-              ScaffoldMessenger.of(context).showSnackBar(
-                const SnackBar(
-                  content: Text(
-                    'Data masih terbaru. Tunggu sebentar sebelum refresh ulang.',
-                  ),
-                  duration: Duration(seconds: 2),
-                ),
-              );
-            }
-          },
+          onRefresh: () => _handleManualRefresh(context),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                if (forecast.isFromCache)
+                if (forecast.isOfflineMode)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 10),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 12,
-                        vertical: 7,
-                      ),
-                      decoration: BoxDecoration(
-                        color: FigmaColors.surfaceDark,
-                        borderRadius: BorderRadius.circular(14),
-                        border: Border.all(
-                          color: FigmaColors.amberAccent.withValues(
-                            alpha: 0.35,
-                          ),
-                        ),
-                      ),
-                      child: Row(
-                        children: [
-                          const Icon(
-                            Icons.offline_bolt_rounded,
-                            color: FigmaColors.amberAccent,
-                            size: 16,
-                          ),
-                          const SizedBox(width: 8),
-                          Expanded(
-                            child: Text(
-                              'Mode Offline • Menampilkan data tersimpan (${WeatherFormatter.formatHourWithZone(forecast.fetchedAt, forecast.location.timezoneLabel)})',
-                              style: const TextStyle(
-                                color: FigmaColors.textSecondary,
-                                fontSize: 11,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
+                    child: OfflineModeBanner(
+                      forecast: forecast,
+                      isRetrying: _isRetryingOffline,
+                      onRetry: () => _handleManualRefresh(context),
                     ),
                   ),
 

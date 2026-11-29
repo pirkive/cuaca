@@ -98,8 +98,12 @@ class AppConstants {
   static const Duration weatherManualRefreshCooldown = Duration(seconds: 60);
   static const Duration earthquakeCacheTtl = Duration(minutes: 5);
   static const Duration earthquakeManualRefreshCooldown = Duration(minutes: 2);
-  static const Duration dioConnectTimeout = Duration(seconds: 10);
-  static const Duration dioReceiveTimeout = Duration(seconds: 10);
+  static const Duration dioConnectTimeout = Duration(seconds: 8);
+  static const Duration dioSendTimeout = Duration(seconds: 8);
+  static const Duration dioReceiveTimeout = Duration(seconds: 15);
+  static const Duration bmkgFetchOverallTimeout = Duration(seconds: 18);
+  static const Duration bmkgPingConnectTimeout = Duration(seconds: 6);
+  static const Duration bmkgPingReceiveTimeout = Duration(seconds: 12);
   static const Duration gpsTimeout = Duration(seconds: 10);
 
   static const double locationReuseDistanceMeters = 1000.0; // 1 km
