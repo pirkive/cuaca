@@ -1,5 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:geolocator/geolocator.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/constants/weather_codes.dart';
 import '../../core/error/app_error.dart';
@@ -22,8 +24,23 @@ class LocationScreen extends ConsumerStatefulWidget {
 class _LocationScreenState extends ConsumerState<LocationScreen> {
   String? _districtFilter = 'Bukit Kecil';
   RegionLocation? _previewLocation;
+  List<RegionLocation>? _asyncDistrictRegions;
   double _zoomLevel = 1.0;
   bool _isDetectingGps = false;
+
+  @override
+  void initState() {
+    super.initState();
+    Future.microtask(() => _loadDistrictRegions(_districtFilter));
+  }
+
+  Future<void> _loadDistrictRegions(String? district) async {
+    final rows = await ref
+        .read(locationServiceProvider)
+        .searchRegionsAsync(districtFilter: district);
+    if (!mounted || district != _districtFilter) return;
+    setState(() => _asyncDistrictRegions = rows);
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -37,9 +54,9 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
         activeAsync.value ?? LocationService.bundledRegions.first;
     final selected = _previewLocation ?? activeLocation;
 
-    final displayedRegions = locationService.searchRegions(
-      districtFilter: _districtFilter,
-    );
+    final displayedRegions =
+        _asyncDistrictRegions ??
+        locationService.searchRegions(districtFilter: _districtFilter);
 
     final isAlreadyFavorite = favorites.any((f) => f.adm4 == selected.adm4);
 
@@ -65,7 +82,9 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                   onTap: () {
                     setState(() {
                       _districtFilter = null;
+                      _asyncDistrictRegions = null;
                     });
+                    _loadDistrictRegions(null);
                   },
                 ),
                 const SizedBox(width: 8),
@@ -548,20 +567,44 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
         setState(() {
           _previewLocation = updated;
           _districtFilter = updated.district;
+          _asyncDistrictRegions = null;
         });
+        await _loadDistrictRegions(updated.district);
+        if (!mounted) return;
         ScaffoldMessenger.of(context).showSnackBar(
           SnackBar(
             content: Text(
-              'Lokasi terdeteksi: ${updated.village}, ${updated.shortCityName}',
+              'Lokasi terdeteksi: ${updated.village}, ${updated.shortCityName} (${updated.adm4})',
             ),
-            duration: const Duration(seconds: 2),
+            duration: const Duration(seconds: 3),
           ),
         );
       }
     } on AppError catch (e) {
       if (mounted) {
-        ScaffoldMessenger.of(context)
-            .showSnackBar(SnackBar(content: Text(e.message)));
+        SnackBarAction? action;
+        if (e.type == AppErrorType.locationServiceDisabled) {
+          action = SnackBarAction(
+            label: 'Nyalakan GPS',
+            onPressed: () {
+              Geolocator.openLocationSettings();
+            },
+          );
+        } else if (e.type == AppErrorType.locationPermissionPermanentlyDenied) {
+          action = SnackBarAction(
+            label: 'Pengaturan',
+            onPressed: () {
+              openAppSettings();
+            },
+          );
+        }
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(
+            content: Text(e.message),
+            action: action,
+            duration: const Duration(seconds: 4),
+          ),
+        );
       }
     } finally {
       if (mounted) {
@@ -613,10 +656,12 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                           .firstOrNull;
                       setState(() {
                         _districtFilter = d;
+                        _asyncDistrictRegions = null;
                         if (firstInDistrict != null) {
                           _previewLocation = firstInDistrict;
                         }
                       });
+                      _loadDistrictRegions(d);
                       Navigator.of(ctx).pop();
                     },
                   );

@@ -1,14 +1,38 @@
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show debugPrint;
+import 'package:flutter/widgets.dart' show Locale;
+import 'package:geocoding/geocoding.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:permission_handler/permission_handler.dart';
 
 import '../../core/constants/weather_codes.dart';
 import '../../core/error/app_error.dart';
+import '../../data/local/wilayah_database.dart';
 import '../../domain/entities/location_and_settings.dart';
 
+typedef PlacemarkLookup = Future<List<Placemark>> Function(double lat, double lon);
+
 class LocationService {
-  /// Dataset kelurahan Palembang & kota besar Indonesia (pengganti sementara wilayah.sqlite)
+  final WilayahDatabase _wilayahDb;
+  final PlacemarkLookup _placemarkLookup;
+
+  LocationService({
+    WilayahDatabase? wilayahDatabase,
+    PlacemarkLookup? placemarkLookup,
+  }) : _wilayahDb = wilayahDatabase ?? WilayahDatabase.instance,
+       _placemarkLookup = placemarkLookup ?? _defaultPlacemarkLookup;
+
+  static Future<List<Placemark>> _defaultPlacemarkLookup(
+    double lat,
+    double lon,
+  ) {
+    return Geocoding(
+      locale: const Locale('id', 'ID'),
+    ).placemarkFromCoordinates(lat, lon);
+  }
+
+  /// Dataset kelurahan Palembang & kota besar Indonesia (fallback jika wilayah.sqlite belum tersedia)
   static const List<RegionLocation> bundledRegions = [
     RegionLocation(
       adm4: '16.71.04.1003',
@@ -242,7 +266,44 @@ class LocationService {
         .toList();
   }
 
-  /// Mengambil koordinat GPS & mencocokkan ke kelurahan adm4 terdekat
+  /// Pencarian wilayah Indonesia dari `assets/data/wilayah.sqlite` (maks 20 hasil),
+  /// dengan fallback otomatis ke `bundledRegions` jika database aset tidak tersedia.
+  Future<List<RegionLocation>> searchRegionsAsync({
+    String query = '',
+    String? districtFilter,
+  }) async {
+    final effectiveQuery = _prepareSqlQuery(query);
+
+    try {
+      final results = await _wilayahDb.searchWilayah(
+        query: effectiveQuery,
+        districtFilter: districtFilter,
+        limit: AppConstants.maxSearchResults,
+      );
+      if (results.isNotEmpty || effectiveQuery.isNotEmpty) {
+        return results;
+      }
+    } catch (e) {
+      debugPrint('WilayahDatabase search fallback: $e');
+      // Fallback ke bundledRegions pada environment unit test tanpa asset/sqflite.
+    }
+
+    return searchRegions(query: query, districtFilter: districtFilter);
+  }
+
+  String _prepareSqlQuery(String text) {
+    final cleaned = text
+        .trim()
+        .toLowerCase()
+        .replaceFirst(
+          RegExp(r'^(kelurahan|kel\.|desa|kecamatan|kec\.)\s+'),
+          '',
+        )
+        .trim();
+    return cleaned.isNotEmpty ? cleaned : text.trim().toLowerCase();
+  }
+
+  /// Mengambil koordinat GPS & memetakan ke kelurahan/desa `adm4` terdekat secara otomatis.
   Future<RegionLocation> resolveCurrentLocation() async {
     final serviceEnabled = await Geolocator.isLocationServiceEnabled();
     if (!serviceEnabled) {
@@ -253,7 +314,7 @@ class LocationService {
     }
 
     var status = await Permission.locationWhenInUse.status;
-    if (status.isDenied) {
+    if (status.isDenied || status.isRestricted) {
       status = await Permission.locationWhenInUse.request();
     }
 
@@ -264,10 +325,11 @@ class LocationService {
       );
     }
 
-    if (!status.isGranted) {
+    if (!status.isGranted && !status.isLimited) {
       throw const AppError(
         type: AppErrorType.locationPermissionDenied,
-        message: 'Tanpa lokasi, kami tidak bisa menampilkan cuaca di sekitarmu. Kamu tetap bisa memilih lokasi manual.',
+        message:
+            'Tanpa lokasi, kami tidak bisa menampilkan cuaca di sekitarmu. Kamu tetap bisa memilih lokasi manual.',
       );
     }
 
@@ -275,19 +337,198 @@ class LocationService {
     try {
       pos = await Geolocator.getCurrentPosition(
         locationSettings: const LocationSettings(
-          accuracy: LocationAccuracy.low,
+          accuracy: LocationAccuracy.medium,
           timeLimit: AppConstants.gpsTimeout,
         ),
       );
     } catch (e) {
-      throw AppError(
-        type: AppErrorType.timeout,
-        message: 'Sinyal GPS lemah. Coba lagi atau pilih lokasi manual.',
-        cause: e,
-      );
+      final lastKnown = await Geolocator.getLastKnownPosition();
+      if (lastKnown == null) {
+        throw AppError(
+          type: AppErrorType.timeout,
+          message: 'Sinyal GPS lemah. Coba lagi atau pilih lokasi manual.',
+          cause: e,
+        );
+      }
+      pos = lastKnown;
     }
 
-    return matchNearestRegion(pos.latitude, pos.longitude);
+    return resolveCoordinatesToRegion(pos.latitude, pos.longitude);
+  }
+
+  /// Memetakan koordinat GPS `(lat, lon)` ke `RegionLocation` (`adm4`) menggunakan
+  /// reverse geocoding + `wilayah.sqlite`, dengan fallback Haversine jika offline.
+  Future<RegionLocation> resolveCoordinatesToRegion(
+    double lat,
+    double lon,
+  ) async {
+    try {
+      final placemarks = await _placemarkLookup(lat, lon);
+      for (final placemark in placemarks) {
+        final rawVillage = _cleanGeoName(placemark.subLocality ?? '');
+        final rawDistrict = _cleanGeoName(placemark.locality ?? '');
+        final rawCity = _cleanGeoName(placemark.subAdministrativeArea ?? '');
+        final rawProvince = _cleanProvinceAlias(
+          placemark.administrativeArea ?? '',
+        );
+
+        var candidates = await _wilayahDb.findCandidatesByAdminNames(
+          village: rawVillage,
+          district: rawDistrict,
+          city: rawCity,
+        );
+
+        // Pada beberapa perangkat Android, nama kecamatan masuk ke subLocality
+        // sementara locality kosong atau berisi kota.
+        if (candidates.isEmpty && rawVillage.isNotEmpty) {
+          candidates = await _wilayahDb.findCandidatesByAdminNames(
+            district: rawVillage,
+            city: rawDistrict.isNotEmpty ? rawDistrict : rawCity,
+          );
+        }
+
+        final matched = selectBestPlacemarkMatch(
+          candidates,
+          village: rawVillage,
+          district: rawDistrict,
+          city: rawCity,
+          province: rawProvince,
+          gpsLat: lat,
+          gpsLon: lon,
+        );
+        if (matched != null) {
+          return matched;
+        }
+      }
+    } catch (_) {
+      // Lanjut ke fallback Haversine jika Geocoder offline/gagal.
+    }
+
+    return matchNearestRegion(lat, lon);
+  }
+
+  /// Memilih kandidat wilayah terbaik dari hasil reverse geocoding.
+  RegionLocation? selectBestPlacemarkMatch(
+    List<RegionLocation> candidates, {
+    required String village,
+    required String district,
+    required String city,
+    required String province,
+    required double gpsLat,
+    required double gpsLon,
+  }) {
+    if (candidates.isEmpty) return null;
+
+    final targetVillage = _cleanGeoName(village);
+    final targetDistrict = _cleanGeoName(district);
+    final targetCity = _cleanGeoName(city);
+    final targetProvince = _cleanProvinceAlias(province);
+
+    RegionLocation? best;
+    double bestScore = -1.0;
+
+    for (final candidate in candidates) {
+      final cVillage = _cleanGeoName(candidate.village);
+      final cDistrict = _cleanGeoName(candidate.district);
+      final cCity = _cleanGeoName(candidate.city);
+      final cProvince = _cleanProvinceAlias(candidate.province);
+
+      double score = 0;
+
+      if (targetVillage.isNotEmpty) {
+        if (cVillage == targetVillage) {
+          score += 60;
+        } else if (cVillage.contains(targetVillage) ||
+            targetVillage.contains(cVillage)) {
+          score += 42;
+        }
+      }
+
+      if (targetDistrict.isNotEmpty) {
+        if (cDistrict == targetDistrict) {
+          score += 25;
+        } else if (cDistrict.contains(targetDistrict) ||
+            targetDistrict.contains(cDistrict)) {
+          score += 18;
+        } else if (cCity == targetDistrict || cCity.contains(targetDistrict)) {
+          // Kadang Android Geocoder menaruh nama kota di `locality`.
+          score += 12;
+        }
+      }
+
+      if (targetCity.isNotEmpty) {
+        if (cCity == targetCity) {
+          score += 20;
+        } else if (cCity.contains(targetCity) || targetCity.contains(cCity)) {
+          score += 14;
+        }
+      }
+
+      if (targetProvince.isNotEmpty) {
+        if (cProvince == targetProvince) {
+          score += 10;
+        } else if (cProvince.contains(targetProvince) ||
+            targetProvince.contains(cProvince)) {
+          score += 7;
+        }
+      }
+
+      if (score > bestScore) {
+        bestScore = score;
+        best = candidate;
+      }
+    }
+
+    if (best == null || bestScore <= 0) return null;
+
+    final hasVillageMatch =
+        targetVillage.isNotEmpty &&
+        (_cleanGeoName(best.village).contains(targetVillage) ||
+            targetVillage.contains(_cleanGeoName(best.village)));
+
+    return RegionLocation(
+      adm4: best.adm4,
+      village: best.village,
+      district: best.district,
+      city: best.city,
+      province: best.province,
+      lat: gpsLat,
+      lon: gpsLon,
+      confidence: hasVillageMatch && bestScore >= 60
+          ? LocationConfidence.high
+          : LocationConfidence.low,
+    );
+  }
+
+  String _cleanGeoName(String text) {
+    return text
+        .toLowerCase()
+        .replaceFirst(
+          RegExp(
+            r'^(kelurahan|kel\.|desa|kecamatan|kec\.|kota administrasi|kota adm\.|kota|kabupaten administrasi|kabupaten|kab\.)\s+',
+          ),
+          '',
+        )
+        .replaceAll(RegExp(r'\s+'), ' ')
+        .trim();
+  }
+
+  String _cleanProvinceAlias(String text) {
+    final cleaned = _cleanGeoName(text);
+    const aliases = {
+      'dki jakarta': 'daerah khusus ibukota jakarta',
+      'jakarta': 'daerah khusus ibukota jakarta',
+      'special capital region of jakarta': 'daerah khusus ibukota jakarta',
+      'di yogyakarta': 'daerah istimewa yogyakarta',
+      'special region of yogyakarta': 'daerah istimewa yogyakarta',
+      'south sumatra': 'sumatera selatan',
+      'north sumatra': 'sumatera utara',
+      'west sumatra': 'sumatera barat',
+      'west java': 'jawa barat',
+      'central java': 'jawa tengah',
+      'east java': 'jawa timur',
+    };
+    return aliases[cleaned] ?? cleaned;
   }
 
   /// Mencocokkan koordinat ke kelurahan terdekat via rumus Haversine

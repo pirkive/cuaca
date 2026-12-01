@@ -4,9 +4,9 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/constants/weather_codes.dart';
 import '../../core/utils/weather_formatter.dart';
 import '../../domain/entities/location_and_settings.dart';
-import '../../services/location/location_service.dart';
 import '../providers/app_providers.dart';
 import '../widgets/app_chrome_widgets.dart';
+import '../widgets/region_search_sheet.dart';
 import '../widgets/weather_art_icon.dart';
 
 class FavoritesScreen extends ConsumerWidget {
@@ -486,111 +486,33 @@ class FavoritesScreen extends ConsumerWidget {
     List<RegionLocation> existing,
   ) {
     final existingCodes = existing.map((e) => e.adm4).toSet();
-    final available = LocationService.bundledRegions
-        .where((r) => !existingCodes.contains(r.adm4))
-        .toList();
 
     showModalBottomSheet<void>(
       context: context,
+      isScrollControlled: true,
       backgroundColor: FigmaColors.surfaceDark,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
-      builder: (ctx) {
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              const Text(
-                'Tambah Wilayah Pantauan',
-                style: TextStyle(
-                  color: FigmaColors.textPrimary,
-                  fontSize: 16,
-                  fontWeight: FontWeight.w700,
-                ),
+      builder: (ctx) => RegionSearchSheet(
+        title: 'Tambah Wilayah Pantauan',
+        subtitle:
+            'Cari kelurahan/desa seluruh Indonesia untuk favorit (maks. 10)',
+        excludedAdm4: existingCodes,
+        onSelected: (item) async {
+          final added = await ref
+              .read(favoritesProvider.notifier)
+              .addFavorite(item);
+          if (ctx.mounted) Navigator.of(ctx).pop();
+          if (!added && context.mounted) {
+            ScaffoldMessenger.of(context).showSnackBar(
+              const SnackBar(
+                content: Text('Maksimal 10 lokasi favorit sudah tercapai.'),
               ),
-              const SizedBox(height: 4),
-              const Text(
-                'Pilih kelurahan untuk ditambahkan ke daftar favorit (maks. 10)',
-                style: TextStyle(
-                  color: FigmaColors.textSecondary,
-                  fontSize: 12,
-                ),
-              ),
-              const SizedBox(height: 14),
-              if (available.isEmpty)
-                const Padding(
-                  padding: EdgeInsets.symmetric(vertical: 16),
-                  child: Text(
-                    'Semua wilayah contoh sudah ada di daftar favoritmu.',
-                    style: TextStyle(color: FigmaColors.textSecondary),
-                  ),
-                )
-              else
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxHeight: 300),
-                  child: ListView.separated(
-                    shrinkWrap: true,
-                    itemCount: available.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
-                    itemBuilder: (_, idx) {
-                      final item = available[idx];
-                      return ListTile(
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 2,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(18),
-                          side: const BorderSide(
-                            color: FigmaColors.borderSubtle,
-                          ),
-                        ),
-                        tileColor: FigmaColors.bgDark.withValues(alpha: 0.45),
-                        title: Text(
-                          'Kel. ${item.village}',
-                          style: const TextStyle(
-                            color: FigmaColors.textPrimary,
-                            fontSize: 14,
-                            fontWeight: FontWeight.w600,
-                          ),
-                        ),
-                        subtitle: Text(
-                          '${item.district}, ${item.shortCityName} • ${item.adm4}',
-                          style: const TextStyle(
-                            color: FigmaColors.textSecondary,
-                            fontSize: 11.5,
-                          ),
-                        ),
-                        trailing: const Icon(
-                          Icons.add_circle_outline_rounded,
-                          color: FigmaColors.neonPink,
-                        ),
-                        onTap: () async {
-                          final added = await ref
-                              .read(favoritesProvider.notifier)
-                              .addFavorite(item);
-                          if (ctx.mounted) Navigator.of(ctx).pop();
-                          if (!added && context.mounted) {
-                            ScaffoldMessenger.of(context).showSnackBar(
-                              const SnackBar(
-                                content: Text(
-                                  'Maksimal 10 lokasi favorit sudah tercapai.',
-                                ),
-                              ),
-                            );
-                          }
-                        },
-                      );
-                    },
-                  ),
-                ),
-            ],
-          ),
-        );
-      },
+            );
+          }
+        },
+      ),
     );
   }
 }
