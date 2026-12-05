@@ -40,7 +40,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ? activeLoc.shortCityName.substring(0, 2).toUpperCase()
         : 'PL';
 
+    final bg = FigmaColors.bg(context);
+    final surface = FigmaColors.surface(context);
+    final surfaceElev = FigmaColors.surfaceElev(context);
+    final border = FigmaColors.border(context);
+    final textPrim = FigmaColors.textPrim(context);
+    final textSec = FigmaColors.textSec(context);
+    final cyan = FigmaColors.cyan(context);
+    final amber = FigmaColors.amber(context);
+
     final statusSummary = _resolveSyncStatus(
+      context: context,
       connectionTest: connectionTest,
       isOfflineMode: forecast?.isOfflineMode ?? false,
       hasForecast: forecast != null,
@@ -65,16 +75,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: FigmaColors.cyanAccent.withValues(alpha: 0.14),
+                  color: cyan.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(
-                    color: FigmaColors.cyanAccent.withValues(alpha: 0.35),
+                    color: cyan.withValues(alpha: 0.35),
                   ),
                 ),
-                child: const Text(
+                child: Text(
                   'PENGATURAN',
                   style: TextStyle(
-                    color: FigmaColors.cyanAccent,
+                    color: cyan,
                     fontSize: 10,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.6,
@@ -88,14 +98,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   vertical: 4,
                 ),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: surface,
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: border),
                 ),
-                child: const Text(
+                child: Text(
                   'v1.1.0',
                   style: TextStyle(
-                    color: FigmaColors.textSecondary,
+                    color: textSec,
                     fontSize: 10.5,
                     fontWeight: FontWeight.w600,
                   ),
@@ -104,18 +114,18 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
             ],
           ),
           const SizedBox(height: 8),
-          const Text(
+          Text(
             'Pengaturan & Info',
             style: TextStyle(
-              color: FigmaColors.textPrimary,
+              color: textPrim,
               fontSize: 22,
               fontWeight: FontWeight.w700,
             ),
           ),
           const SizedBox(height: 3),
-          const Text(
+          Text(
             'Kustomisasi aplikasi & integrasi data BMKG Indonesia',
-            style: TextStyle(color: FigmaColors.textSecondary, fontSize: 12),
+            style: TextStyle(color: textSec, fontSize: 12),
           ),
 
           const SizedBox(height: 16),
@@ -124,9 +134,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(14),
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark,
+              color: surface,
               borderRadius: BorderRadius.circular(26),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: border),
             ),
             child: Row(
               children: [
@@ -160,8 +170,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               activeLoc.shortCityName,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: const TextStyle(
-                                color: FigmaColors.textPrimary,
+                              style: TextStyle(
+                                color: textPrim,
                                 fontSize: 15,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -174,15 +184,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                               vertical: 2,
                             ),
                             decoration: BoxDecoration(
-                              color: FigmaColors.cyanAccent.withValues(
-                                alpha: 0.14,
-                              ),
+                              color: cyan.withValues(alpha: 0.14),
                               borderRadius: BorderRadius.circular(10),
                             ),
-                            child: const Text(
+                            child: Text(
                               'ADM4',
                               style: TextStyle(
-                                color: FigmaColors.cyanAccent,
+                                color: cyan,
                                 fontSize: 9.5,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -195,8 +203,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         activeCardSubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: FigmaColors.textSecondary,
+                        style: TextStyle(
+                          color: textSec,
                           fontSize: 11.5,
                         ),
                       ),
@@ -210,13 +218,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     width: 38,
                     height: 38,
                     decoration: BoxDecoration(
-                      color: FigmaColors.surfaceElevated,
+                      color: surfaceElev,
                       shape: BoxShape.circle,
-                      border: Border.all(color: FigmaColors.borderSubtle),
+                      border: Border.all(color: border),
                     ),
-                    child: const Icon(
+                    child: Icon(
                       Icons.swap_horiz_rounded,
-                      color: FigmaColors.textPrimary,
+                      color: textPrim,
                       size: 18,
                     ),
                   ),
@@ -228,10 +236,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 20),
 
           // 3. GROUP 1: TAMPILAN & TEMA
-          const Text(
+          Text(
             'TAMPILAN & TEMA',
             style: TextStyle(
-              color: FigmaColors.amberAccent,
+              color: amber,
               fontSize: 11,
               fontWeight: FontWeight.w700,
               letterSpacing: 0.8,
@@ -241,9 +249,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark,
+              color: surface,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: border),
             ),
             child: Column(
               children: [
@@ -251,7 +259,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Container(
                   padding: const EdgeInsets.all(4),
                   decoration: BoxDecoration(
-                    color: FigmaColors.bgDark.withValues(alpha: 0.55),
+                    color: bg.withValues(alpha: 0.75),
                     borderRadius: BorderRadius.circular(26),
                   ),
                   child: Row(
@@ -307,7 +315,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                 const SizedBox(height: 14),
                 Divider(
-                  color: FigmaColors.borderSubtle.withValues(alpha: 0.7),
+                  color: border.withValues(alpha: 0.7),
                   height: 1,
                 ),
                 const SizedBox(height: 14),
@@ -315,23 +323,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // Switch Efek Cahaya Atmosferik
                 Row(
                   children: [
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'Efek Cahaya Atmosferik',
                             style: TextStyle(
-                              color: FigmaColors.textPrimary,
+                              color: textPrim,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'Frosted glass & pendar radar',
                             style: TextStyle(
-                              color: FigmaColors.textSecondary,
+                              color: textSec,
                               fontSize: 12,
                             ),
                           ),
@@ -342,8 +350,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       value: settings.atmosphericGlowEnabled,
                       activeThumbColor: Colors.white,
                       activeTrackColor: FigmaColors.neonPink,
-                      inactiveThumbColor: FigmaColors.textSecondary,
-                      inactiveTrackColor: FigmaColors.surfaceElevated,
+                      inactiveThumbColor: textSec,
+                      inactiveTrackColor: surfaceElev,
                       onChanged: (val) => _updateSettings(
                         settings.copyWith(atmosphericGlowEnabled: val),
                       ),
@@ -357,13 +365,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 20),
 
           // 4. GROUP 2: SATUAN PENGUKURAN
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'SATUAN PENGUKURAN',
                 style: TextStyle(
-                  color: FigmaColors.cyanAccent,
+                  color: cyan,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
@@ -372,7 +380,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Text(
                 'Standar BMKG',
                 style: TextStyle(
-                  color: FigmaColors.textSecondary,
+                  color: textSec,
                   fontSize: 11,
                 ),
               ),
@@ -382,26 +390,26 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark,
+              color: surface,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: border),
             ),
             child: Column(
               children: [
                 // Satuan Suhu
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.thermostat_rounded,
-                      color: FigmaColors.amberAccent,
+                      color: amber,
                       size: 20,
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Satuan Suhu',
                         style: TextStyle(
-                          color: FigmaColors.textPrimary,
+                          color: textPrim,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -423,16 +431,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           vertical: 7,
                         ),
                         decoration: BoxDecoration(
-                          color: FigmaColors.surfaceElevated,
+                          color: surfaceElev,
                           borderRadius: BorderRadius.circular(18),
-                          border: Border.all(color: FigmaColors.borderSubtle),
+                          border: Border.all(color: border),
                         ),
                         child: Text(
                           settings.temperatureUnit == TemperatureUnit.celsius
                               ? '°C'
                               : '°F',
-                          style: const TextStyle(
-                            color: FigmaColors.amberAccent,
+                          style: TextStyle(
+                            color: amber,
                             fontSize: 13,
                             fontWeight: FontWeight.w700,
                           ),
@@ -444,7 +452,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                 const SizedBox(height: 14),
                 Divider(
-                  color: FigmaColors.borderSubtle.withValues(alpha: 0.7),
+                  color: border.withValues(alpha: 0.7),
                   height: 1,
                 ),
                 const SizedBox(height: 14),
@@ -452,17 +460,17 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // Kecepatan Angin (km/jam | knot | m/s)
                 Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.air_rounded,
-                      color: FigmaColors.cyanAccent,
+                      color: cyan,
                       size: 20,
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Kecepatan Angin',
                         style: TextStyle(
-                          color: FigmaColors.textPrimary,
+                          color: textPrim,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -471,7 +479,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Container(
                       padding: const EdgeInsets.all(3),
                       decoration: BoxDecoration(
-                        color: FigmaColors.bgDark.withValues(alpha: 0.55),
+                        color: bg.withValues(alpha: 0.75),
                         borderRadius: BorderRadius.circular(18),
                       ),
                       child: Row(
@@ -514,7 +522,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
                 const SizedBox(height: 14),
                 Divider(
-                  color: FigmaColors.borderSubtle.withValues(alpha: 0.7),
+                  color: border.withValues(alpha: 0.7),
                   height: 1,
                 ),
                 const SizedBox(height: 14),
@@ -528,11 +536,11 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       size: 20,
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Text(
                         'Zona Waktu',
                         style: TextStyle(
-                          color: FigmaColors.textPrimary,
+                          color: textPrim,
                           fontSize: 14,
                           fontWeight: FontWeight.w600,
                         ),
@@ -544,14 +552,14 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         vertical: 6,
                       ),
                       decoration: BoxDecoration(
-                        color: FigmaColors.surfaceElevated,
+                        color: surfaceElev,
                         borderRadius: BorderRadius.circular(18),
-                        border: Border.all(color: FigmaColors.borderSubtle),
+                        border: Border.all(color: border),
                       ),
                       child: Text(
                         '$timezoneLabel (UTC+7)',
-                        style: const TextStyle(
-                          color: FigmaColors.textPrimary,
+                        style: TextStyle(
+                          color: textPrim,
                           fontSize: 11.5,
                           fontWeight: FontWeight.w600,
                         ),
@@ -598,35 +606,35 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark,
+              color: surface,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: border),
             ),
             child: Column(
               children: [
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Data Tersimpan',
                       style: TextStyle(
-                        color: FigmaColors.textSecondary,
+                        color: textSec,
                         fontSize: 12.5,
                       ),
                     ),
                     cacheStatsAsync.when(
-                      loading: () => const Text(
+                      loading: () => Text(
                         'Menghitung...',
                         style: TextStyle(
-                          color: FigmaColors.textPrimary,
+                          color: textPrim,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
                       error: (_, _) => Text(
                         '${favorites.length} Wilayah ADM4',
-                        style: const TextStyle(
-                          color: FigmaColors.textPrimary,
+                        style: TextStyle(
+                          color: textPrim,
                           fontSize: 12.5,
                           fontWeight: FontWeight.w700,
                         ),
@@ -638,8 +646,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         );
                         return Text(
                           '$count Wilayah ADM4 ($sizeStr)',
-                          style: const TextStyle(
-                            color: FigmaColors.textPrimary,
+                          style: TextStyle(
+                            color: textPrim,
                             fontSize: 12.5,
                             fontWeight: FontWeight.w700,
                           ),
@@ -657,7 +665,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         child: Container(
                           height: 44,
                           decoration: BoxDecoration(
-                            color: FigmaColors.surfaceElevated,
+                            color: surfaceElev,
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(
                               color: FigmaColors.neonCoral.withValues(
@@ -696,30 +704,28 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         child: Container(
                           height: 44,
                           decoration: BoxDecoration(
-                            color: FigmaColors.surfaceElevated,
+                            color: surfaceElev,
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(
-                              color: FigmaColors.cyanAccent.withValues(
-                                alpha: 0.35,
-                              ),
+                              color: cyan.withValues(alpha: 0.35),
                             ),
                           ),
                           child: Row(
                             mainAxisAlignment: MainAxisAlignment.center,
                             children: [
                               if (connectionTest.isTesting)
-                                const SizedBox(
+                                SizedBox(
                                   width: 14,
                                   height: 14,
                                   child: CircularProgressIndicator(
                                     strokeWidth: 2,
-                                    color: FigmaColors.cyanAccent,
+                                    color: cyan,
                                   ),
                                 )
                               else
-                                const Icon(
+                                Icon(
                                   Icons.wifi_tethering_rounded,
-                                  color: FigmaColors.cyanAccent,
+                                  color: cyan,
                                   size: 17,
                                 ),
                               const SizedBox(width: 6),
@@ -727,8 +733,8 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                                 connectionTest.isTesting
                                     ? 'Menguji...'
                                     : 'Uji Koneksi BMKG',
-                                style: const TextStyle(
-                                  color: FigmaColors.textPrimary,
+                                style: TextStyle(
+                                  color: textPrim,
                                   fontSize: 12.5,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -754,13 +760,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 20),
 
           // 6. GROUP 4: SUMBER DATA & TENTANG
-          const Row(
+          Row(
             mainAxisAlignment: MainAxisAlignment.spaceBetween,
             children: [
               Text(
                 'SUMBER DATA & TENTANG',
                 style: TextStyle(
-                  color: FigmaColors.amberAccent,
+                  color: amber,
                   fontSize: 11,
                   fontWeight: FontWeight.w700,
                   letterSpacing: 0.8,
@@ -769,7 +775,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               Text(
                 'Resmi',
                 style: TextStyle(
-                  color: FigmaColors.textSecondary,
+                  color: textSec,
                   fontSize: 11,
                 ),
               ),
@@ -779,9 +785,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           Container(
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark,
+              color: surface,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: border),
             ),
             child: Column(
               children: [
@@ -791,33 +797,33 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       width: 40,
                       height: 40,
                       decoration: BoxDecoration(
-                        color: FigmaColors.amberAccent.withValues(alpha: 0.14),
+                        color: amber.withValues(alpha: 0.14),
                         shape: BoxShape.circle,
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.verified_outlined,
-                        color: FigmaColors.amberAccent,
+                        color: amber,
                         size: 20,
                       ),
                     ),
                     const SizedBox(width: 12),
-                    const Expanded(
+                    Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
                           Text(
                             'BMKG Indonesia',
                             style: TextStyle(
-                              color: FigmaColors.textPrimary,
+                              color: textPrim,
                               fontSize: 14.5,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
-                          SizedBox(height: 2),
+                          const SizedBox(height: 2),
                           Text(
                             'api.bmkg.go.id (Data Terbuka)',
                             style: TextStyle(
-                              color: FigmaColors.cyanAccent,
+                              color: cyan,
                               fontSize: 12,
                             ),
                           ),
@@ -828,13 +834,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                       width: 36,
                       height: 36,
                       decoration: BoxDecoration(
-                        color: FigmaColors.surfaceElevated,
+                        color: surfaceElev,
                         shape: BoxShape.circle,
-                        border: Border.all(color: FigmaColors.borderSubtle),
+                        border: Border.all(color: border),
                       ),
-                      child: const Icon(
+                      child: Icon(
                         Icons.open_in_new_rounded,
-                        color: FigmaColors.textSecondary,
+                        color: textSec,
                         size: 16,
                       ),
                     ),
@@ -842,23 +848,23 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
                 const SizedBox(height: 14),
                 Divider(
-                  color: FigmaColors.borderSubtle.withValues(alpha: 0.7),
+                  color: border.withValues(alpha: 0.7),
                   height: 1,
                 ),
                 const SizedBox(height: 14),
-                const Row(
+                Row(
                   children: [
                     Icon(
                       Icons.info_outline_rounded,
-                      color: FigmaColors.textSecondary,
+                      color: textSec,
                       size: 18,
                     ),
-                    SizedBox(width: 10),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
-                        'Aplikasi Langit Indonesia',
+                        'Aplikasi Cuaca Indonesia',
                         style: TextStyle(
-                          color: FigmaColors.textSecondary,
+                          color: textSec,
                           fontSize: 12.5,
                         ),
                       ),
@@ -866,7 +872,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                     Text(
                       'v1.1.0 • ADM4 MVP',
                       style: TextStyle(
-                        color: FigmaColors.textPrimary,
+                        color: textPrim,
                         fontSize: 12,
                         fontWeight: FontWeight.w600,
                       ),
@@ -880,24 +886,24 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           const SizedBox(height: 22),
 
           // 7. BRANDING FOOTER
-          const Center(
+          Center(
             child: Column(
               children: [
                 Text(
-                  'LANGIT BMKG INDONESIA',
+                  'CUACA BMKG INDONESIA',
                   style: TextStyle(
-                    color: FigmaColors.cyanAccent,
+                    color: cyan,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 1.0,
                   ),
                 ),
-                SizedBox(height: 4),
+                const SizedBox(height: 4),
                 Text(
                   'Prakiraan cuaca maritim & daratan berbasis data publik',
                   textAlign: TextAlign.center,
                   style: TextStyle(
-                    color: FigmaColors.textSecondary,
+                    color: textSec,
                     fontSize: 11,
                   ),
                 ),
@@ -910,12 +916,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
   }
 
   ({String label, Color color}) _resolveSyncStatus({
+    required BuildContext context,
     required BmkgConnectionTestState connectionTest,
     required bool isOfflineMode,
     required bool hasForecast,
   }) {
     if (connectionTest.isTesting) {
-      return (label: 'Menguji...', color: FigmaColors.cyanAccent);
+      return (label: 'Menguji...', color: FigmaColors.cyan(context));
     }
     final result = connectionTest.lastResult;
     if (result != null) {
@@ -927,12 +934,12 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           : (label: 'Tidak Terhubung', color: FigmaColors.neonCoral);
     }
     if (isOfflineMode) {
-      return (label: 'Mode Offline', color: FigmaColors.amberAccent);
+      return (label: 'Mode Offline', color: FigmaColors.amber(context));
     }
     if (hasForecast) {
       return (label: 'Aktif', color: FigmaColors.greenAccent);
     }
-    return (label: 'Siap', color: FigmaColors.textSecondary);
+    return (label: 'Siap', color: FigmaColors.textSec(context));
   }
 
   String _resolveActiveLocationSubtitle({
@@ -1010,7 +1017,7 @@ class _ConnectionTestResultCard extends StatelessWidget {
       width: double.infinity,
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(
-        color: FigmaColors.bgDark.withValues(alpha: 0.55),
+        color: FigmaColors.bg(context).withValues(alpha: 0.75),
         borderRadius: BorderRadius.circular(18),
         border: Border.all(color: accent.withValues(alpha: 0.35)),
       ),
@@ -1040,8 +1047,8 @@ class _ConnectionTestResultCard extends StatelessWidget {
                 const SizedBox(height: 2),
                 Text(
                   detailText,
-                  style: const TextStyle(
-                    color: FigmaColors.textSecondary,
+                  style: TextStyle(
+                    color: FigmaColors.textSec(context),
                     fontSize: 11,
                   ),
                 ),
@@ -1052,8 +1059,8 @@ class _ConnectionTestResultCard extends StatelessWidget {
             const SizedBox(width: 8),
             Text(
               WeatherFormatter.formatHour(testedAt!),
-              style: const TextStyle(
-                color: FigmaColors.textMuted,
+              style: TextStyle(
+                color: FigmaColors.textMut(context),
                 fontSize: 10.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -1082,6 +1089,7 @@ class _ThemeOptionPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final inactiveColor = FigmaColors.textSec(context);
     return GestureDetector(
       onTap: onTap,
       child: AnimatedContainer(
@@ -1106,13 +1114,13 @@ class _ThemeOptionPill extends StatelessWidget {
             Icon(
               icon,
               size: 16,
-              color: isSelected ? Colors.white : FigmaColors.textSecondary,
+              color: isSelected ? Colors.white : inactiveColor,
             ),
             const SizedBox(width: 6),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : FigmaColors.textSecondary,
+                color: isSelected ? Colors.white : inactiveColor,
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -1148,7 +1156,7 @@ class _WindUnitChip extends StatelessWidget {
         child: Text(
           label,
           style: TextStyle(
-            color: selected ? Colors.white : FigmaColors.textSecondary,
+            color: selected ? Colors.white : FigmaColors.textSec(context),
             fontSize: 11,
             fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
           ),

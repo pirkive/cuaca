@@ -79,17 +79,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
 
         return RefreshIndicator(
           color: FigmaColors.neonPink,
-          backgroundColor: FigmaColors.surfaceDark,
+          backgroundColor: FigmaColors.surface(context),
           onRefresh: () => _handleManualRefresh(context),
           child: SingleChildScrollView(
             physics: const AlwaysScrollableScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+            padding: EdgeInsets.fromLTRB(16, 4, 16, 24),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 if (forecast.isOfflineMode)
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 10),
+                    padding: EdgeInsets.only(bottom: 10),
                     child: OfflineModeBanner(
                       forecast: forecast,
                       isRetrying: _isRetryingOffline,
@@ -112,18 +112,18 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Kondisi Saat Ini',
                       style: TextStyle(
-                        color: FigmaColors.textPrimary,
+                        color: FigmaColors.textPrim(context),
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
                     ),
                     Text(
                       'Update ${WeatherFormatter.formatHourWithZone(activeSlot.timeLocal, forecast.location.timezoneLabel)}',
-                      style: const TextStyle(
-                        color: FigmaColors.textSecondary,
+                      style: TextStyle(
+                        color: FigmaColors.textSec(context),
                         fontSize: 12,
                         fontWeight: FontWeight.w500,
                       ),
@@ -187,10 +187,10 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                 Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: [
-                    const Text(
+                    Text(
                       'Prakiraan Tiap Jam',
                       style: TextStyle(
-                        color: FigmaColors.textPrimary,
+                        color: FigmaColors.textPrim(context),
                         fontSize: 16,
                         fontWeight: FontWeight.w700,
                       ),
@@ -245,16 +245,16 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 200),
                           width: 74,
-                          padding: const EdgeInsets.symmetric(vertical: 14),
+                          padding: EdgeInsets.symmetric(vertical: 14),
                           decoration: BoxDecoration(
                             color: isSelected
-                                ? FigmaColors.surfaceElevated
-                                : FigmaColors.surfaceDark,
+                                ? FigmaColors.surfaceElev(context)
+                                : FigmaColors.surface(context),
                             borderRadius: BorderRadius.circular(36),
                             border: Border.all(
                               color: isSelected
                                   ? FigmaColors.neonPink
-                                  : FigmaColors.borderSubtle,
+                                  : FigmaColors.border(context),
                               width: isSelected ? 1.5 : 1,
                             ),
                             boxShadow:
@@ -278,7 +278,7 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                                 style: TextStyle(
                                   color: isSelected
                                       ? FigmaColors.neonPink
-                                      : FigmaColors.textSecondary,
+                                      : FigmaColors.textSec(context),
                                   fontSize: 12,
                                   fontWeight: FontWeight.w600,
                                 ),
@@ -290,8 +290,8 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
                               ),
                               Text(
                                 '${WeatherFormatter.formatTempValue(item.tempC, settings.temperatureUnit)}°',
-                                style: const TextStyle(
-                                  color: FigmaColors.textPrimary,
+                                style: TextStyle(
+                                  color: FigmaColors.textPrim(context),
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -335,17 +335,17 @@ class _HomeScreenState extends ConsumerState<HomeScreen> {
       case WeatherCategory.clearDay:
         return FigmaColors.amberAccent;
       case WeatherCategory.night:
-        return FigmaColors.textSecondary;
+        return FigmaColors.textSec(context);
       case WeatherCategory.cloudy:
         return (slot.weatherCode == 1 || slot.weatherCode == 2)
             ? FigmaColors.amberAccent
-            : FigmaColors.textSecondary;
+            : FigmaColors.textSec(context);
       case WeatherCategory.rain:
         return FigmaColors.cyanAccent;
       case WeatherCategory.thunderstorm:
         return FigmaColors.neonPink;
       case WeatherCategory.hazeFog:
-        return FigmaColors.textSecondary;
+        return FigmaColors.textSec(context);
     }
   }
 }
@@ -376,7 +376,7 @@ class _HeroWeatherCard extends StatelessWidget {
 
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+      padding: EdgeInsets.symmetric(horizontal: 20, vertical: 24),
       decoration: BoxDecoration(
         gradient: FigmaColors.heroCardGradient,
         borderRadius: BorderRadius.circular(32),
@@ -394,7 +394,7 @@ class _HeroWeatherCard extends StatelessWidget {
         children: [
           // Location Pill
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+            padding: EdgeInsets.symmetric(horizontal: 14, vertical: 6),
             decoration: BoxDecoration(
               color: Colors.black.withValues(alpha: 0.22),
               borderRadius: BorderRadius.circular(20),
@@ -402,7 +402,7 @@ class _HeroWeatherCard extends StatelessWidget {
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                const Icon(
+                Icon(
                   Icons.location_on_outlined,
                   color: FigmaColors.amberAccent,
                   size: 16,
@@ -413,7 +413,7 @@ class _HeroWeatherCard extends StatelessWidget {
                     forecast.location.figmaHeroSubtitle,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
+                    style: TextStyle(
                       color: Colors.white,
                       fontSize: 13,
                       fontWeight: FontWeight.w600,
@@ -427,7 +427,7 @@ class _HeroWeatherCard extends StatelessWidget {
           const SizedBox(height: 16),
 
           // Mini Sun/Weather Icon di atas suhu besar
-          const Icon(
+          Icon(
             Icons.wb_sunny_outlined,
             color: FigmaColors.amberAccent,
             size: 26,
@@ -445,7 +445,7 @@ class _HeroWeatherCard extends StatelessWidget {
                   slot.tempC,
                   settings.temperatureUnit,
                 ),
-                style: const TextStyle(
+                style: TextStyle(
                   color: Colors.white,
                   fontSize: 72,
                   fontWeight: FontWeight.w700,
@@ -454,10 +454,10 @@ class _HeroWeatherCard extends StatelessWidget {
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.only(top: 8, left: 2),
+                padding: EdgeInsets.only(top: 8, left: 2),
                 child: Text(
                   unitSymbol,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: FigmaColors.amberAccent,
                     fontSize: 22,
                     fontWeight: FontWeight.w700,
@@ -472,7 +472,7 @@ class _HeroWeatherCard extends StatelessWidget {
           // Deskripsi Cuaca
           Text(
             slot.weatherDesc,
-            style: const TextStyle(
+            style: TextStyle(
               color: Colors.white,
               fontSize: 18,
               fontWeight: FontWeight.w700,
@@ -512,11 +512,11 @@ class _CurrentMetricPillCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: EdgeInsets.symmetric(horizontal: 14, vertical: 14),
       decoration: BoxDecoration(
-        color: FigmaColors.surfaceDark,
+        color: FigmaColors.surface(context),
         borderRadius: BorderRadius.circular(28),
-        border: Border.all(color: FigmaColors.borderSubtle),
+        border: Border.all(color: FigmaColors.border(context)),
       ),
       child: Row(
         children: [
@@ -538,8 +538,8 @@ class _CurrentMetricPillCard extends StatelessWidget {
                   label,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: FigmaColors.textSecondary,
+                  style: TextStyle(
+                    color: FigmaColors.textSec(context),
                     fontSize: 11,
                     fontWeight: FontWeight.w500,
                   ),
@@ -549,8 +549,8 @@ class _CurrentMetricPillCard extends StatelessWidget {
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: FigmaColors.textPrimary,
+                  style: TextStyle(
+                    color: FigmaColors.textPrim(context),
                     fontSize: 17,
                     fontWeight: FontWeight.w700,
                   ),
@@ -570,13 +570,13 @@ class _HomeLoadingSkeleton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Padding(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(16),
       child: Column(
         children: [
           Container(
             height: 240,
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark,
+              color: FigmaColors.surface(context),
               borderRadius: BorderRadius.circular(32),
             ),
           ),
@@ -587,7 +587,7 @@ class _HomeLoadingSkeleton extends StatelessWidget {
                 child: Container(
                   height: 70,
                   decoration: BoxDecoration(
-                    color: FigmaColors.surfaceDark,
+                    color: FigmaColors.surface(context),
                     borderRadius: BorderRadius.circular(28),
                   ),
                 ),
@@ -597,7 +597,7 @@ class _HomeLoadingSkeleton extends StatelessWidget {
                 child: Container(
                   height: 70,
                   decoration: BoxDecoration(
-                    color: FigmaColors.surfaceDark,
+                    color: FigmaColors.surface(context),
                     borderRadius: BorderRadius.circular(28),
                   ),
                 ),
@@ -620,11 +620,11 @@ class _HomeErrorView extends StatelessWidget {
   Widget build(BuildContext context) {
     return Center(
       child: Padding(
-        padding: const EdgeInsets.all(24),
+        padding: EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
+            Icon(
               Icons.cloud_off_rounded,
               color: FigmaColors.neonPink,
               size: 48,
@@ -633,8 +633,8 @@ class _HomeErrorView extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
-                color: FigmaColors.textPrimary,
+              style: TextStyle(
+                color: FigmaColors.textPrim(context),
                 fontSize: 14,
               ),
             ),
@@ -648,7 +648,7 @@ class _HomeErrorView extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
               ),
-              child: const Text('Coba Lagi'),
+              child: Text('Coba Lagi'),
             ),
           ],
         ),

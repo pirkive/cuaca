@@ -61,7 +61,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
     final isAlreadyFavorite = favorites.any((f) => f.adm4 == selected.adm4);
 
     return SingleChildScrollView(
-      padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+      padding: EdgeInsets.fromLTRB(16, 4, 16, 28),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -112,7 +112,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
             decoration: BoxDecoration(
               color: const Color(0xFF151823),
               borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: FigmaColors.border(context)),
             ),
             child: Stack(
               children: [
@@ -137,12 +137,12 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 14,
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: FigmaColors.surfaceElevated.withValues(
+                            color: FigmaColors.surfaceElev(context).withValues(
                               alpha: 0.95,
                             ),
                             borderRadius: BorderRadius.circular(24),
@@ -170,7 +170,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                               Container(
                                 width: 8,
                                 height: 8,
-                                decoration: const BoxDecoration(
+                                decoration: BoxDecoration(
                                   color: FigmaColors.neonPink,
                                   shape: BoxShape.circle,
                                 ),
@@ -178,8 +178,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                               const SizedBox(width: 8),
                               Text(
                                 selected.village,
-                                style: const TextStyle(
-                                  color: FigmaColors.textPrimary,
+                                style: TextStyle(
+                                  color: FigmaColors.textPrim(context),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -187,10 +187,10 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                               Container(
                                 height: 14,
                                 width: 1,
-                                margin: const EdgeInsets.symmetric(
+                                margin: EdgeInsets.symmetric(
                                   horizontal: 8,
                                 ),
-                                color: FigmaColors.borderSubtle,
+                                color: FigmaColors.border(context),
                               ),
                               WeatherArtIcon.fromCode(
                                 weatherCode: selected.cachedWeatherCode ?? 1,
@@ -203,8 +203,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                                   selected.cachedTempC ?? 29,
                                   settings.temperatureUnit,
                                 ),
-                                style: const TextStyle(
-                                  color: FigmaColors.textPrimary,
+                                style: TextStyle(
+                                  color: FigmaColors.textPrim(context),
                                   fontSize: 13,
                                   fontWeight: FontWeight.w700,
                                 ),
@@ -232,14 +232,14 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                   top: 14,
                   left: 14,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 12,
                       vertical: 7,
                     ),
                     decoration: BoxDecoration(
-                      color: FigmaColors.bgDark.withValues(alpha: 0.78),
+                      color: FigmaColors.bg(context).withValues(alpha: 0.78),
                       borderRadius: BorderRadius.circular(20),
-                      border: Border.all(color: FigmaColors.borderSubtle),
+                      border: Border.all(color: FigmaColors.border(context)),
                     ),
                     child: Row(
                       mainAxisSize: MainAxisSize.min,
@@ -247,16 +247,16 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                         Container(
                           width: 7,
                           height: 7,
-                          decoration: const BoxDecoration(
+                          decoration: BoxDecoration(
                             color: FigmaColors.cyanAccent,
                             shape: BoxShape.circle,
                           ),
                         ),
                         const SizedBox(width: 7),
-                        const Text(
+                        Text(
                           'PETA WILAYAH BMKG',
                           style: TextStyle(
-                            color: FigmaColors.textPrimary,
+                            color: FigmaColors.textPrim(context),
                             fontSize: 10.5,
                             fontWeight: FontWeight.w700,
                             letterSpacing: 0.6,
@@ -306,11 +306,11 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
           // 3. KARTU WILAYAH TERPILIH
           Container(
             width: double.infinity,
-            padding: const EdgeInsets.all(20),
+            padding: EdgeInsets.all(20),
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark,
+              color: FigmaColors.surface(context),
               borderRadius: BorderRadius.circular(32),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: FigmaColors.border(context)),
             ),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -324,7 +324,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                         children: [
                           Row(
                             children: [
-                              const Text(
+                              Text(
                                 'WILAYAH TERPILIH',
                                 style: TextStyle(
                                   color: FigmaColors.cyanAccent,
@@ -352,7 +352,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                                       : Icons.bookmark_border_rounded,
                                   color: isAlreadyFavorite
                                       ? FigmaColors.neonPink
-                                      : FigmaColors.textSecondary,
+                                      : FigmaColors.textSec(context),
                                   size: 16,
                                 ),
                               ),
@@ -361,8 +361,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                           const SizedBox(height: 4),
                           Text(
                             'Kelurahan ${selected.village}',
-                            style: const TextStyle(
-                              color: FigmaColors.textPrimary,
+                            style: TextStyle(
+                              color: FigmaColors.textPrim(context),
                               fontSize: 20,
                               fontWeight: FontWeight.w700,
                             ),
@@ -370,8 +370,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                           const SizedBox(height: 2),
                           Text(
                             '${selected.district}, ${selected.shortCityName}',
-                            style: const TextStyle(
-                              color: FigmaColors.textSecondary,
+                            style: TextStyle(
+                              color: FigmaColors.textSec(context),
                               fontSize: 12.5,
                             ),
                           ),
@@ -392,8 +392,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                             const SizedBox(width: 6),
                             Text(
                               '${WeatherFormatter.formatTempValue(selected.cachedTempC ?? 29, settings.temperatureUnit)}°',
-                              style: const TextStyle(
-                                color: FigmaColors.textPrimary,
+                              style: TextStyle(
+                                color: FigmaColors.textPrim(context),
                                 fontSize: 26,
                                 fontWeight: FontWeight.w700,
                               ),
@@ -405,8 +405,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                           WeatherCodeMapper.getDescription(
                             selected.cachedWeatherCode ?? 1,
                           ),
-                          style: const TextStyle(
-                            color: FigmaColors.textSecondary,
+                          style: TextStyle(
+                            color: FigmaColors.textSec(context),
                             fontSize: 11.5,
                           ),
                         ),
@@ -538,16 +538,16 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
         child: GestureDetector(
           onTap: () => setState(() => _previewLocation = item),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+            padding: EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(
-              color: FigmaColors.surfaceDark.withValues(alpha: 0.85),
+              color: FigmaColors.surface(context).withValues(alpha: 0.85),
               borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: FigmaColors.borderSubtle),
+              border: Border.all(color: FigmaColors.border(context)),
             ),
             child: Text(
               item.village,
-              style: const TextStyle(
-                color: FigmaColors.textSecondary,
+              style: TextStyle(
+                color: FigmaColors.textSec(context),
                 fontSize: 11,
                 fontWeight: FontWeight.w500,
               ),
@@ -616,21 +616,21 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
   void _showDistrictPicker(BuildContext context, List<String> districts) {
     showModalBottomSheet<void>(
       context: context,
-      backgroundColor: FigmaColors.surfaceDark,
-      shape: const RoundedRectangleBorder(
+      backgroundColor: FigmaColors.surface(context),
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) {
         return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 16, 20, 24),
+          padding: EdgeInsets.fromLTRB(20, 16, 20, 24),
           child: Column(
             mainAxisSize: MainAxisSize.min,
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              const Text(
+              Text(
                 'Pilih Kecamatan',
                 style: TextStyle(
-                  color: FigmaColors.textPrimary,
+                  color: FigmaColors.textPrim(context),
                   fontSize: 16,
                   fontWeight: FontWeight.w700,
                 ),
@@ -645,9 +645,9 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                     label: Text('Kec. $d'),
                     selected: active,
                     selectedColor: FigmaColors.neonPink,
-                    backgroundColor: FigmaColors.surfaceElevated,
+                    backgroundColor: FigmaColors.surfaceElev(context),
                     labelStyle: TextStyle(
-                      color: active ? Colors.white : FigmaColors.textPrimary,
+                      color: active ? Colors.white : FigmaColors.textPrim(context),
                       fontSize: 12.5,
                     ),
                     onSelected: (_) {
@@ -686,11 +686,11 @@ class _GpsActionChip extends StatelessWidget {
     return GestureDetector(
       onTap: isLoading ? null : onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+        padding: EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: FigmaColors.surfaceDark,
+          color: FigmaColors.surface(context),
           borderRadius: BorderRadius.circular(22),
-          border: Border.all(color: FigmaColors.borderSubtle),
+          border: Border.all(color: FigmaColors.border(context)),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -705,16 +705,16 @@ class _GpsActionChip extends StatelessWidget {
                 ),
               )
             else
-              const Icon(
+              Icon(
                 Icons.my_location_rounded,
                 color: FigmaColors.cyanAccent,
                 size: 15,
               ),
             const SizedBox(width: 6),
-            const Text(
+            Text(
               'GPS',
               style: TextStyle(
-                color: FigmaColors.textPrimary,
+                color: FigmaColors.textPrim(context),
                 fontSize: 12.5,
                 fontWeight: FontWeight.w600,
               ),
@@ -746,14 +746,14 @@ class _FilterPillChip extends StatelessWidget {
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+        padding: EdgeInsets.symmetric(horizontal: 16, vertical: 9),
         decoration: BoxDecoration(
-          color: isSelected ? null : FigmaColors.surfaceDark,
+          color: isSelected ? null : FigmaColors.surface(context),
           gradient: isSelected ? FigmaColors.primaryPillGradient : null,
           borderRadius: BorderRadius.circular(22),
           border: isSelected
               ? null
-              : Border.all(color: FigmaColors.borderSubtle),
+              : Border.all(color: FigmaColors.border(context)),
           boxShadow: isSelected && enableGlow
               ? [
                   BoxShadow(
@@ -771,7 +771,7 @@ class _FilterPillChip extends StatelessWidget {
               Container(
                 width: 6,
                 height: 6,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: Colors.white,
                   shape: BoxShape.circle,
                 ),
@@ -781,7 +781,7 @@ class _FilterPillChip extends StatelessWidget {
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? Colors.white : FigmaColors.textSecondary,
+                color: isSelected ? Colors.white : FigmaColors.textSec(context),
                 fontSize: 12.5,
                 fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
               ),
@@ -812,9 +812,9 @@ class _MapZoomButton extends StatelessWidget {
         width: 36,
         height: 36,
         decoration: BoxDecoration(
-          color: FigmaColors.surfaceDark.withValues(alpha: 0.9),
+          color: FigmaColors.surface(context).withValues(alpha: 0.9),
           shape: BoxShape.circle,
-          border: Border.all(color: FigmaColors.borderSubtle),
+          border: Border.all(color: FigmaColors.border(context)),
         ),
         child: Icon(icon, color: iconColor, size: 18),
       ),
@@ -840,11 +840,11 @@ class _SelectedRegionMetricBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.all(12),
+      padding: EdgeInsets.all(12),
       decoration: BoxDecoration(
-        color: FigmaColors.bgDark.withValues(alpha: 0.55),
+        color: FigmaColors.bg(context).withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: FigmaColors.borderSubtle),
+        border: Border.all(color: FigmaColors.border(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
@@ -858,8 +858,8 @@ class _SelectedRegionMetricBox extends StatelessWidget {
                   title,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: FigmaColors.textSecondary,
+                  style: TextStyle(
+                    color: FigmaColors.textSec(context),
                     fontSize: 9.5,
                     fontWeight: FontWeight.w700,
                     letterSpacing: 0.4,
@@ -873,8 +873,8 @@ class _SelectedRegionMetricBox extends StatelessWidget {
             mainValue,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: FigmaColors.textPrimary,
+            style: TextStyle(
+              color: FigmaColors.textPrim(context),
               fontSize: 16,
               fontWeight: FontWeight.w700,
             ),
@@ -884,8 +884,8 @@ class _SelectedRegionMetricBox extends StatelessWidget {
             subLabel,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: const TextStyle(
-              color: FigmaColors.textSecondary,
+            style: TextStyle(
+              color: FigmaColors.textSec(context),
               fontSize: 10.5,
             ),
           ),

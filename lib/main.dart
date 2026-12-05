@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/theme/app_theme.dart';
 import 'domain/entities/location_and_settings.dart';
 import 'presentation/providers/app_providers.dart';
 import 'presentation/screens/chart_screen.dart';
@@ -32,25 +33,11 @@ class CuacaBmkgApp extends ConsumerWidget {
     };
 
     return MaterialApp(
-      title: 'Langit BMKG Indonesia',
+      title: 'Cuaca',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: FigmaColors.bgDark,
-        colorScheme: const ColorScheme.dark(
-          primary: FigmaColors.neonPink,
-          secondary: FigmaColors.cyanAccent,
-          surface: FigmaColors.surfaceDark,
-        ),
-      ),
-      darkTheme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: FigmaColors.bgDark,
-        colorScheme: const ColorScheme.dark(
-          primary: FigmaColors.neonPink,
-          secondary: FigmaColors.cyanAccent,
-          surface: FigmaColors.surfaceDark,
-        ),
-      ),
+      theme: AppTheme.buildLightTheme(),
+      darkTheme: AppTheme.buildDarkTheme(),
       home: const MainShellScreen(),
     );
   }
@@ -75,7 +62,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         ref.watch(userSettingsProvider).value ?? const UserSettings();
 
     return Scaffold(
-      backgroundColor: FigmaColors.bgDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         bottom: false,
         child: Column(
@@ -134,7 +121,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: FigmaColors.surfaceDark,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),

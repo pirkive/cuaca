@@ -55,7 +55,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
         ref.watch(userSettingsProvider).value ?? const UserSettings();
 
     return forecastAsync.when(
-      loading: () => const Center(
+      loading: () => Center(
         child: CircularProgressIndicator(color: FigmaColors.neonPink),
       ),
       error: (err, _) {
@@ -64,19 +64,19 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
             : 'Gagal memuat data grafik cuaca BMKG.';
         return Center(
           child: Padding(
-            padding: const EdgeInsets.all(24),
+            padding: EdgeInsets.all(24),
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
                   msg,
                   textAlign: TextAlign.center,
-                  style: const TextStyle(color: FigmaColors.textPrimary),
+                  style: TextStyle(color: FigmaColors.textPrim(context)),
                 ),
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 ElevatedButton(
                   onPressed: () => ref.invalidate(weatherForecastProvider),
-                  child: const Text('Coba Lagi'),
+                  child: Text('Coba Lagi'),
                 ),
               ],
             ),
@@ -109,7 +109,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
             : maxIdx;
 
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -120,35 +120,35 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                     icon: Icons.arrow_back_rounded,
                     onTap: widget.onBackToHome,
                   ),
-                  const SizedBox(width: 12),
+                  SizedBox(width: 12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Grafik Cuaca',
                           style: TextStyle(
-                            color: FigmaColors.textPrimary,
+                            color: FigmaColors.textPrim(context),
                             fontSize: 16,
                             fontWeight: FontWeight.w700,
                           ),
                         ),
-                        const SizedBox(height: 2),
+                        SizedBox(height: 2),
                         Row(
                           children: [
-                            const Icon(
+                            Icon(
                               Icons.location_on_outlined,
                               color: FigmaColors.cyanAccent,
                               size: 13,
                             ),
-                            const SizedBox(width: 4),
+                            SizedBox(width: 4),
                             Expanded(
                               child: Text(
                                 forecast.location.figmaHeroSubtitle,
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(
-                                  color: FigmaColors.textSecondary,
+                                style: TextStyle(
+                                  color: FigmaColors.textSec(context),
                                   fontSize: 12,
                                 ),
                               ),
@@ -167,7 +167,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
               ),
 
               if (forecast.isOfflineMode) ...[
-                const SizedBox(height: 12),
+                SizedBox(height: 12),
                 OfflineModeBanner(
                   forecast: forecast,
                   isRetrying: _isRefreshing,
@@ -175,16 +175,16 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                 ),
               ],
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // 2. TOGGLE PILL: Hari Ini | Besok
               Container(
                 width: 220,
-                padding: const EdgeInsets.all(4),
+                padding: EdgeInsets.all(4),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: FigmaColors.border(context)),
                 ),
                 child: Row(
                   children: [
@@ -216,16 +216,16 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // 3. KARTU PROFIL SUHU 24 JAM + GRAFIK KURVA HALUS
               Container(
                 width: double.infinity,
-                padding: const EdgeInsets.all(20),
+                padding: EdgeInsets.all(20),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: FigmaColors.border(context)),
                 ),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -237,31 +237,31 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              const Text(
+                              Text(
                                 'PROFIL SUHU 24 JAM',
                                 style: TextStyle(
-                                  color: FigmaColors.textSecondary,
+                                  color: FigmaColors.textSec(context),
                                   fontSize: 11,
                                   fontWeight: FontWeight.w600,
                                   letterSpacing: 0.8,
                                 ),
                               ),
-                              const SizedBox(height: 6),
+                              SizedBox(height: 6),
                               Row(
                                 crossAxisAlignment: CrossAxisAlignment.baseline,
                                 textBaseline: TextBaseline.alphabetic,
                                 children: [
                                   Text(
                                     '${WeatherFormatter.formatTempValue(maxTemp, settings.temperatureUnit)}°',
-                                    style: const TextStyle(
-                                      color: FigmaColors.textPrimary,
+                                    style: TextStyle(
+                                      color: FigmaColors.textPrim(context),
                                       fontSize: 40,
                                       fontWeight: FontWeight.w700,
                                       height: 1.0,
                                     ),
                                   ),
-                                  const SizedBox(width: 8),
-                                  const Text(
+                                  SizedBox(width: 8),
+                                  Text(
                                     'Maksimal',
                                     style: TextStyle(
                                       color: FigmaColors.neonPink,
@@ -275,28 +275,28 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                           ),
                         ),
                         Container(
-                          padding: const EdgeInsets.symmetric(
+                          padding: EdgeInsets.symmetric(
                             horizontal: 16,
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: FigmaColors.bgDark.withValues(alpha: 0.55),
+                            color: FigmaColors.bg(context).withValues(alpha: 0.55),
                             borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: FigmaColors.borderSubtle),
+                            border: Border.all(color: FigmaColors.border(context)),
                           ),
                           child: Column(
                             children: [
-                              const Text(
+                              Text(
                                 'Minimum',
                                 style: TextStyle(
-                                  color: FigmaColors.textSecondary,
+                                  color: FigmaColors.textSec(context),
                                   fontSize: 11,
                                 ),
                               ),
-                              const SizedBox(height: 3),
+                              SizedBox(height: 3),
                               Text(
                                 '${WeatherFormatter.formatTempValue(minTemp, settings.temperatureUnit)}°',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: FigmaColors.cyanAccent,
                                   fontSize: 16,
                                   fontWeight: FontWeight.w700,
@@ -308,7 +308,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                       ],
                     ),
 
-                    const SizedBox(height: 24),
+                    SizedBox(height: 24),
 
                     // Area Kurva Grafik Suhu
                     SizedBox(
@@ -337,12 +337,12 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                       ),
                     ),
 
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
                     Divider(
-                      color: FigmaColors.borderSubtle.withValues(alpha: 0.7),
+                      color: FigmaColors.border(context).withValues(alpha: 0.7),
                       height: 1,
                     ),
-                    const SizedBox(height: 10),
+                    SizedBox(height: 10),
 
                     // Label Jam Bawah Grafik
                     Row(
@@ -358,8 +358,8 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                             ),
                             style: TextStyle(
                               color: isHighlighted
-                                  ? FigmaColors.textPrimary
-                                  : FigmaColors.textSecondary,
+                                  ? FigmaColors.textPrim(context)
+                                  : FigmaColors.textSec(context),
                               fontSize: 11,
                               fontWeight: isHighlighted
                                   ? FontWeight.w700
@@ -373,24 +373,24 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                 ),
               ),
 
-              const SizedBox(height: 22),
+              SizedBox(height: 22),
 
               // 4. HEADER PRAKIRAAN TIAP WAKTU
               Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  const Text(
+                  Text(
                     'Prakiraan Tiap Waktu',
                     style: TextStyle(
-                      color: FigmaColors.textPrimary,
+                      color: FigmaColors.textPrim(context),
                       fontSize: 16,
                       fontWeight: FontWeight.w700,
                     ),
                   ),
                   Text(
                     forecast.location.timezoneLabel,
-                    style: const TextStyle(
-                      color: FigmaColors.textSecondary,
+                    style: TextStyle(
+                      color: FigmaColors.textSec(context),
                       fontSize: 12,
                       fontWeight: FontWeight.w600,
                     ),
@@ -398,14 +398,14 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                 ],
               ),
 
-              const SizedBox(height: 12),
+              SizedBox(height: 12),
 
               // 5. DAFTAR SLOT WAKTU VERTIKAL
               ListView.separated(
                 shrinkWrap: true,
                 physics: const NeverScrollableScrollPhysics(),
                 itemCount: daySlots.length,
-                separatorBuilder: (_, _) => const SizedBox(height: 10),
+                separatorBuilder: (_, _) => SizedBox(height: 10),
                 itemBuilder: (context, index) {
                   final slot = daySlots[index];
                   final isMinTemp = slot.tempC == minTemp;
@@ -422,17 +422,17 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                       );
                     },
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 14,
                       ),
                       decoration: BoxDecoration(
-                        color: FigmaColors.surfaceDark,
+                        color: FigmaColors.surface(context),
                         borderRadius: BorderRadius.circular(28),
                         border: Border.all(
                           color: index == activeChartIdx
                               ? FigmaColors.neonPink.withValues(alpha: 0.45)
-                              : FigmaColors.borderSubtle,
+                              : FigmaColors.border(context),
                         ),
                       ),
                       child: Row(
@@ -450,24 +450,24 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                               size: 20,
                             ),
                           ),
-                          const SizedBox(width: 14),
+                          SizedBox(width: 14),
                           Expanded(
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.start,
                               children: [
                                 Text(
                                   WeatherFormatter.formatHour(slot.timeLocal),
-                                  style: const TextStyle(
-                                    color: FigmaColors.textPrimary,
+                                  style: TextStyle(
+                                    color: FigmaColors.textPrim(context),
                                     fontSize: 14,
                                     fontWeight: FontWeight.w700,
                                   ),
                                 ),
-                                const SizedBox(height: 2),
+                                SizedBox(height: 2),
                                 Text(
                                   slot.weatherDesc,
-                                  style: const TextStyle(
-                                    color: FigmaColors.textSecondary,
+                                  style: TextStyle(
+                                    color: FigmaColors.textSec(context),
                                     fontSize: 12,
                                   ),
                                 ),
@@ -482,7 +482,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                             style: TextStyle(
                               color: isMinTemp
                                   ? FigmaColors.cyanAccent
-                                  : FigmaColors.textPrimary,
+                                  : FigmaColors.textPrim(context),
                               fontSize: 15,
                               fontWeight: FontWeight.w700,
                             ),
@@ -494,20 +494,20 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                 },
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // 6. FOOTER VERIFIKASI BMKG
               Container(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 18,
                   vertical: 16,
                 ),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: FigmaColors.border(context)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.verified_outlined,
@@ -519,7 +519,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                       child: Text(
                         'Data resmi bersumber langsung dari stasiun meteorologi BMKG.',
                         style: TextStyle(
-                          color: FigmaColors.textSecondary,
+                          color: FigmaColors.textSec(context),
                           fontSize: 12.5,
                           height: 1.4,
                         ),
@@ -563,7 +563,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
       case WeatherCategory.cloudy:
         return (slot.weatherCode == 1 || slot.weatherCode == 2)
             ? FigmaColors.neonPink
-            : FigmaColors.textSecondary;
+            : FigmaColors.textSec(context);
       case WeatherCategory.rain:
         return FigmaColors.cyanAccent;
       case WeatherCategory.thunderstorm:
@@ -593,19 +593,19 @@ class _RoundActionButton extends StatelessWidget {
         width: 40,
         height: 40,
         decoration: BoxDecoration(
-          color: FigmaColors.surfaceDark,
+          color: FigmaColors.surface(context),
           shape: BoxShape.circle,
-          border: Border.all(color: FigmaColors.borderSubtle),
+          border: Border.all(color: FigmaColors.border(context)),
         ),
         child: isLoading
-            ? const Padding(
+            ? Padding(
                 padding: EdgeInsets.all(10),
                 child: CircularProgressIndicator(
                   strokeWidth: 2,
                   color: FigmaColors.cyanAccent,
                 ),
               )
-            : Icon(icon, color: FigmaColors.textPrimary, size: 18),
+            : Icon(icon, color: FigmaColors.textPrim(context), size: 18),
       ),
     );
   }
@@ -630,7 +630,7 @@ class _DaySegmentPill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 200),
-        padding: const EdgeInsets.symmetric(vertical: 9),
+        padding: EdgeInsets.symmetric(vertical: 9),
         decoration: BoxDecoration(
           gradient: isSelected ? FigmaColors.primaryPillGradient : null,
           borderRadius: BorderRadius.circular(20),
@@ -651,8 +651,8 @@ class _DaySegmentPill extends StatelessWidget {
               color: isSelected
                   ? Colors.white
                   : (onTap == null
-                        ? FigmaColors.textMuted
-                        : FigmaColors.textSecondary),
+                        ? FigmaColors.textMut(context)
+                        : FigmaColors.textSec(context)),
               fontSize: 12.5,
               fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
             ),

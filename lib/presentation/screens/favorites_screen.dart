@@ -28,18 +28,18 @@ class FavoritesScreen extends ConsumerWidget {
         ref.watch(weatherForecastProvider).value?.isOfflineMode ?? false;
 
     return favoritesAsync.when(
-      loading: () => const Center(
+      loading: () => Center(
         child: CircularProgressIndicator(color: FigmaColors.neonPink),
       ),
       error: (err, _) => Center(
         child: Text(
           'Gagal memuat daftar lokasi favorit: $err',
-          style: const TextStyle(color: FigmaColors.textPrimary),
+          style: TextStyle(color: FigmaColors.textPrim(context)),
         ),
       ),
       data: (favorites) {
         return SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(16, 4, 16, 28),
+          padding: EdgeInsets.fromLTRB(16, 4, 16, 28),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -53,17 +53,17 @@ class FavoritesScreen extends ConsumerWidget {
                       children: [
                         Row(
                           children: [
-                            const Text(
+                            Text(
                               'Lokasi Favorit',
                               style: TextStyle(
-                                color: FigmaColors.textPrimary,
+                                color: FigmaColors.textPrim(context),
                                 fontSize: 22,
                                 fontWeight: FontWeight.w700,
                               ),
                             ),
-                            const SizedBox(width: 8),
+                            SizedBox(width: 8),
                             Container(
-                              padding: const EdgeInsets.symmetric(
+                              padding: EdgeInsets.symmetric(
                                 horizontal: 10,
                                 vertical: 3,
                               ),
@@ -80,7 +80,7 @@ class FavoritesScreen extends ConsumerWidget {
                               ),
                               child: Text(
                                 '${favorites.length} AKTIF',
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: FigmaColors.neonPink,
                                   fontSize: 10,
                                   fontWeight: FontWeight.w700,
@@ -90,22 +90,22 @@ class FavoritesScreen extends ConsumerWidget {
                             ),
                           ],
                         ),
-                        const SizedBox(height: 3),
-                        const Text(
+                        SizedBox(height: 3),
+                        Text(
                           'Kelola wilayah pantauan cuaca BMKG tersimpan',
                           style: TextStyle(
-                            color: FigmaColors.textSecondary,
+                            color: FigmaColors.textSec(context),
                             fontSize: 12,
                           ),
                         ),
                       ],
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                   GestureDetector(
                     onTap: () => _showAddFavoriteModal(context, ref, favorites),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 16,
                         vertical: 11,
                       ),
@@ -124,7 +124,7 @@ class FavoritesScreen extends ConsumerWidget {
                               ]
                             : null,
                       ),
-                      child: const Row(
+                      child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Icon(
@@ -148,47 +148,47 @@ class FavoritesScreen extends ConsumerWidget {
                 ],
               ),
 
-              const SizedBox(height: 14),
+              SizedBox(height: 14),
 
               // 2. STATUS BAR: DATA ADM4 BMKG AKTIF | ONLINE
               Container(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 14,
                   vertical: 12,
                 ),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(22),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: FigmaColors.border(context)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.sync_rounded,
                       color: FigmaColors.cyanAccent,
                       size: 20,
                     ),
-                    const SizedBox(width: 10),
+                    SizedBox(width: 10),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          const Text(
+                          Text(
                             'DATA ADM4 BMKG AKTIF',
                             style: TextStyle(
-                              color: FigmaColors.textPrimary,
+                              color: FigmaColors.textPrim(context),
                               fontSize: 11,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.5,
                             ),
                           ),
-                          const SizedBox(height: 2),
+                          SizedBox(height: 2),
                           Text(
                             isOfflineMode
                                 ? 'Mode offline aktif • Data tersimpan lokal'
                                 : 'Sinkron: Data BMKG terbuka aktif',
-                            style: const TextStyle(
-                              color: FigmaColors.textSecondary,
+                            style: TextStyle(
+                              color: FigmaColors.textSec(context),
                               fontSize: 11,
                             ),
                           ),
@@ -196,7 +196,7 @@ class FavoritesScreen extends ConsumerWidget {
                       ),
                     ),
                     Container(
-                      padding: const EdgeInsets.symmetric(
+                      padding: EdgeInsets.symmetric(
                         horizontal: 10,
                         vertical: 4,
                       ),
@@ -229,30 +229,30 @@ class FavoritesScreen extends ConsumerWidget {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // 3. DAFTAR KARTU FAVORIT
               if (favorites.isEmpty)
                 Container(
                   width: double.infinity,
-                  padding: const EdgeInsets.all(24),
+                  padding: EdgeInsets.all(24),
                   decoration: BoxDecoration(
-                    color: FigmaColors.surfaceDark,
+                    color: FigmaColors.surface(context),
                     borderRadius: BorderRadius.circular(28),
-                    border: Border.all(color: FigmaColors.borderSubtle),
+                    border: Border.all(color: FigmaColors.border(context)),
                   ),
-                  child: const Column(
+                  child: Column(
                     children: [
                       Icon(
                         Icons.bookmark_border_rounded,
-                        color: FigmaColors.textSecondary,
+                        color: FigmaColors.textSec(context),
                         size: 36,
                       ),
                       SizedBox(height: 8),
                       Text(
                         'Belum ada lokasi favorit tersimpan.',
                         style: TextStyle(
-                          color: FigmaColors.textSecondary,
+                          color: FigmaColors.textSec(context),
                           fontSize: 13,
                         ),
                       ),
@@ -264,7 +264,7 @@ class FavoritesScreen extends ConsumerWidget {
                   shrinkWrap: true,
                   physics: const NeverScrollableScrollPhysics(),
                   itemCount: favorites.length,
-                  separatorBuilder: (_, _) => const SizedBox(height: 14),
+                  separatorBuilder: (_, _) => SizedBox(height: 14),
                   itemBuilder: (context, index) {
                     final loc = favorites[index];
                     return _FavoriteLocationCard(
@@ -295,15 +295,15 @@ class FavoritesScreen extends ConsumerWidget {
                   },
                 ),
 
-              const SizedBox(height: 18),
+              SizedBox(height: 18),
 
               // 4. KARTU DISTRIBUSI CUACA TERPANTAU + RADAR LIVE
               Container(
-                padding: const EdgeInsets.all(16),
+                padding: EdgeInsets.all(16),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: FigmaColors.border(context)),
                 ),
                 child: Column(
                   children: [
@@ -316,24 +316,24 @@ class FavoritesScreen extends ConsumerWidget {
                             color: FigmaColors.neonPink.withValues(alpha: 0.16),
                             shape: BoxShape.circle,
                           ),
-                          child: const Icon(
+                          child: Icon(
                             Icons.radar_rounded,
                             color: FigmaColors.neonPink,
                             size: 15,
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        const Expanded(
+                        SizedBox(width: 8),
+                        Expanded(
                           child: Text(
                             'Distribusi Cuaca Terpantau',
                             style: TextStyle(
-                              color: FigmaColors.textPrimary,
+                              color: FigmaColors.textPrim(context),
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
                             ),
                           ),
                         ),
-                        const Text(
+                        Text(
                           'RADAR LIVE',
                           style: TextStyle(
                             color: FigmaColors.cyanAccent,
@@ -344,7 +344,7 @@ class FavoritesScreen extends ConsumerWidget {
                         ),
                       ],
                     ),
-                    const SizedBox(height: 12),
+                    SizedBox(height: 12),
                     Container(
                       height: 128,
                       width: double.infinity,
@@ -352,7 +352,7 @@ class FavoritesScreen extends ConsumerWidget {
                       decoration: BoxDecoration(
                         color: const Color(0xFF1A2232),
                         borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: FigmaColors.borderSubtle),
+                        border: Border.all(color: FigmaColors.border(context)),
                       ),
                       child: Stack(
                         children: [
@@ -368,18 +368,18 @@ class FavoritesScreen extends ConsumerWidget {
                                 Container(
                                   width: 8,
                                   height: 8,
-                                  decoration: const BoxDecoration(
+                                  decoration: BoxDecoration(
                                     color: FigmaColors.neonPink,
                                     shape: BoxShape.circle,
                                   ),
                                 ),
-                                const SizedBox(width: 7),
+                                SizedBox(width: 7),
                                 Expanded(
                                   child: Text(
                                     '${favorites.length} Desa / Kelurahan Dipantau',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: const TextStyle(
+                                    style: TextStyle(
                                       color: Colors.white,
                                       fontSize: 11.5,
                                       fontWeight: FontWeight.w600,
@@ -389,7 +389,7 @@ class FavoritesScreen extends ConsumerWidget {
                                 GestureDetector(
                                   onTap: onOpenMap,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(
+                                    padding: EdgeInsets.symmetric(
                                       horizontal: 12,
                                       vertical: 6,
                                     ),
@@ -404,7 +404,7 @@ class FavoritesScreen extends ConsumerWidget {
                                         ),
                                       ),
                                     ),
-                                    child: const Text(
+                                    child: Text(
                                       'Buka Peta Luas',
                                       style: TextStyle(
                                         color: Colors.white,
@@ -424,20 +424,20 @@ class FavoritesScreen extends ConsumerWidget {
                 ),
               ),
 
-              const SizedBox(height: 16),
+              SizedBox(height: 16),
 
               // 5. FOOTER SINKRONISASI LOKAL
               Container(
-                padding: const EdgeInsets.symmetric(
+                padding: EdgeInsets.symmetric(
                   horizontal: 16,
                   vertical: 16,
                 ),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(28),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: FigmaColors.border(context)),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(
                       Icons.verified_outlined,
@@ -452,7 +452,7 @@ class FavoritesScreen extends ConsumerWidget {
                             'PENYIMPANAN LOKAL TERSINKRONISASI • BMKG TERBUKA',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: FigmaColors.textPrimary,
+                              color: FigmaColors.textPrim(context),
                               fontSize: 10.5,
                               fontWeight: FontWeight.w700,
                               letterSpacing: 0.4,
@@ -463,7 +463,7 @@ class FavoritesScreen extends ConsumerWidget {
                             'Waktu pembaruan terakhir: Hari ini, 09:30 WIB • ADM4 Palembang',
                             textAlign: TextAlign.center,
                             style: TextStyle(
-                              color: FigmaColors.textSecondary,
+                              color: FigmaColors.textSec(context),
                               fontSize: 11,
                             ),
                           ),
@@ -490,8 +490,8 @@ class FavoritesScreen extends ConsumerWidget {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: FigmaColors.surfaceDark,
-      shape: const RoundedRectangleBorder(
+      backgroundColor: FigmaColors.surface(context),
+      shape: RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(28)),
       ),
       builder: (ctx) => RegionSearchSheet(
@@ -555,20 +555,20 @@ class _FavoriteLocationCard extends StatelessWidget {
     return GestureDetector(
       onTap: onSelectAsActive,
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: EdgeInsets.all(18),
         decoration: BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: location.isPrimary
-                ? [const Color(0xFF2B1934), FigmaColors.surfaceDark]
-                : [FigmaColors.surfaceElevated, FigmaColors.surfaceDark],
+                ? [FigmaColors.isDark(context) ? const Color(0xFF2B1934) : const Color(0xFFFFEBF4), FigmaColors.surface(context)]
+                : [FigmaColors.surfaceElev(context), FigmaColors.surface(context)],
           ),
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
             color: location.isPrimary
                 ? FigmaColors.neonPink.withValues(alpha: 0.45)
-                : FigmaColors.borderSubtle,
+                : FigmaColors.border(context),
           ),
         ),
         child: Column(
@@ -579,7 +579,7 @@ class _FavoriteLocationCard extends StatelessWidget {
               children: [
                 if (location.isPrimary) ...[
                   Container(
-                    padding: const EdgeInsets.symmetric(
+                    padding: EdgeInsets.symmetric(
                       horizontal: 10,
                       vertical: 4,
                     ),
@@ -587,7 +587,7 @@ class _FavoriteLocationCard extends StatelessWidget {
                       gradient: FigmaColors.primaryPillGradient,
                       borderRadius: BorderRadius.circular(14),
                     ),
-                    child: const Text(
+                    child: Text(
                       'LOKASI UTAMA',
                       style: TextStyle(
                         color: Colors.white,
@@ -597,15 +597,15 @@ class _FavoriteLocationCard extends StatelessWidget {
                       ),
                     ),
                   ),
-                  const SizedBox(width: 8),
+                  SizedBox(width: 8),
                 ],
                 Expanded(
                   child: Text(
                     'ADM4: ${location.adm4}',
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: const TextStyle(
-                      color: FigmaColors.textSecondary,
+                    style: TextStyle(
+                      color: FigmaColors.textSec(context),
                       fontSize: 11,
                       fontWeight: FontWeight.w500,
                     ),
@@ -621,7 +621,7 @@ class _FavoriteLocationCard extends StatelessWidget {
                     icon: Icons.delete_outline_rounded,
                     onTap: onDelete,
                   ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 GestureDetector(
                   onTap: onSetPrimary,
                   child: Container(
@@ -643,7 +643,7 @@ class _FavoriteLocationCard extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 10),
+            SizedBox(height: 10),
 
             // Baris Tengah: Nama Kelurahan + Suhu Besar di Kiri | Ikon Cuaca 3D di Kanan
             Row(
@@ -655,21 +655,21 @@ class _FavoriteLocationCard extends StatelessWidget {
                     children: [
                       Text(
                         'Kel. ${location.village}',
-                        style: const TextStyle(
-                          color: FigmaColors.textPrimary,
+                        style: TextStyle(
+                          color: FigmaColors.textPrim(context),
                           fontSize: 19,
                           fontWeight: FontWeight.w700,
                         ),
                       ),
-                      const SizedBox(height: 2),
+                      SizedBox(height: 2),
                       Text(
                         '${location.district}, ${location.city}',
-                        style: const TextStyle(
-                          color: FigmaColors.textSecondary,
+                        style: TextStyle(
+                          color: FigmaColors.textSec(context),
                           fontSize: 12,
                         ),
                       ),
-                      const SizedBox(height: 10),
+                      SizedBox(height: 10),
                       Row(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
@@ -678,15 +678,15 @@ class _FavoriteLocationCard extends StatelessWidget {
                               tempC,
                               settings.temperatureUnit,
                             ),
-                            style: const TextStyle(
-                              color: FigmaColors.textPrimary,
+                            style: TextStyle(
+                              color: FigmaColors.textPrim(context),
                               fontSize: 44,
                               fontWeight: FontWeight.w700,
                               height: 1.0,
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.only(top: 4, left: 2),
+                            padding: EdgeInsets.only(top: 4, left: 2),
                             child: Text(
                               unitSymbol,
                               style: TextStyle(
@@ -698,7 +698,7 @@ class _FavoriteLocationCard extends StatelessWidget {
                           ),
                         ],
                       ),
-                      const SizedBox(height: 6),
+                      SizedBox(height: 6),
                       Row(
                         children: [
                           Icon(
@@ -710,7 +710,7 @@ class _FavoriteLocationCard extends StatelessWidget {
                             color: accentColor,
                             size: 15,
                           ),
-                          const SizedBox(width: 6),
+                          SizedBox(width: 6),
                           Text(
                             desc,
                             style: TextStyle(
@@ -732,7 +732,7 @@ class _FavoriteLocationCard extends StatelessWidget {
               ],
             ),
 
-            const SizedBox(height: 14),
+            SizedBox(height: 14),
 
             // Baris Bawah: 3 Pill Ringkas (Kelembapan | Angin | Awan)
             Row(
@@ -745,7 +745,7 @@ class _FavoriteLocationCard extends StatelessWidget {
                     value: '$humidity%',
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: _MiniStatChip(
                     icon: Icons.air_rounded,
@@ -757,7 +757,7 @@ class _FavoriteLocationCard extends StatelessWidget {
                     ),
                   ),
                 ),
-                const SizedBox(width: 8),
+                SizedBox(width: 8),
                 Expanded(
                   child: _MiniStatChip(
                     icon: Icons.cloud_outlined,
@@ -789,11 +789,11 @@ class _SmallCardActionButton extends StatelessWidget {
         width: 32,
         height: 32,
         decoration: BoxDecoration(
-          color: FigmaColors.bgDark.withValues(alpha: 0.45),
+          color: FigmaColors.bg(context).withValues(alpha: 0.45),
           shape: BoxShape.circle,
-          border: Border.all(color: FigmaColors.borderSubtle),
+          border: Border.all(color: FigmaColors.border(context)),
         ),
-        child: Icon(icon, color: FigmaColors.textSecondary, size: 15),
+        child: Icon(icon, color: FigmaColors.textSec(context), size: 15),
       ),
     );
   }
@@ -815,16 +815,16 @@ class _MiniStatChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
+      padding: EdgeInsets.symmetric(horizontal: 10, vertical: 8),
       decoration: BoxDecoration(
-        color: FigmaColors.bgDark.withValues(alpha: 0.48),
+        color: FigmaColors.bg(context).withValues(alpha: 0.48),
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: FigmaColors.borderSubtle),
+        border: Border.all(color: FigmaColors.border(context)),
       ),
       child: Row(
         children: [
           Icon(icon, color: iconColor, size: 15),
-          const SizedBox(width: 6),
+          SizedBox(width: 6),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -832,8 +832,8 @@ class _MiniStatChip extends StatelessWidget {
                 if (label != null)
                   Text(
                     label!,
-                    style: const TextStyle(
-                      color: FigmaColors.textSecondary,
+                    style: TextStyle(
+                      color: FigmaColors.textSec(context),
                       fontSize: 8.5,
                       fontWeight: FontWeight.w700,
                     ),
@@ -842,8 +842,8 @@ class _MiniStatChip extends StatelessWidget {
                   value,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
-                    color: FigmaColors.textPrimary,
+                  style: TextStyle(
+                    color: FigmaColors.textPrim(context),
                     fontSize: 11.5,
                     fontWeight: FontWeight.w700,
                   ),

@@ -56,12 +56,12 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
         : '0 mm';
 
     return Container(
-      margin: const EdgeInsets.fromLTRB(12, 0, 12, 16),
-      padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+      margin: EdgeInsets.fromLTRB(12, 0, 12, 16),
+      padding: EdgeInsets.fromLTRB(20, 12, 20, 20),
       decoration: BoxDecoration(
-        color: FigmaColors.surfaceDark,
+        color: FigmaColors.surface(context),
         borderRadius: BorderRadius.circular(32),
-        border: Border.all(color: FigmaColors.borderSubtle),
+        border: Border.all(color: FigmaColors.border(context)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -72,7 +72,7 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: FigmaColors.textMuted.withValues(alpha: 0.5),
+                color: FigmaColors.textMut(context).withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
@@ -83,13 +83,13 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
               Container(
                 width: 7,
                 height: 7,
-                decoration: const BoxDecoration(
+                decoration: BoxDecoration(
                   color: FigmaColors.neonPink,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 8),
-              const Text(
+              Text(
                 'DETAIL CUACA',
                 style: TextStyle(
                   color: FigmaColors.neonPink,
@@ -104,13 +104,13 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
                 child: Container(
                   width: 30,
                   height: 30,
-                  decoration: const BoxDecoration(
-                    color: FigmaColors.surfaceElevated,
+                  decoration: BoxDecoration(
+                    color: FigmaColors.surfaceElev(context),
                     shape: BoxShape.circle,
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.close_rounded,
-                    color: FigmaColors.textSecondary,
+                    color: FigmaColors.textSec(context),
                     size: 16,
                   ),
                 ),
@@ -127,8 +127,8 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
                   slot.timeLocal,
                   timezoneLabel,
                 ),
-                style: const TextStyle(
-                  color: FigmaColors.textPrimary,
+                style: TextStyle(
+                  color: FigmaColors.textPrim(context),
                   fontSize: 24,
                   fontWeight: FontWeight.w700,
                 ),
@@ -136,8 +136,8 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
               const Spacer(),
               Text(
                 slot.weatherDesc,
-                style: const TextStyle(
-                  color: FigmaColors.textSecondary,
+                style: TextStyle(
+                  color: FigmaColors.textSec(context),
                   fontSize: 13,
                   fontWeight: FontWeight.w500,
                 ),
@@ -154,7 +154,7 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
                     slot.tempC,
                     settings.temperatureUnit,
                   ),
-                  valueColor: FigmaColors.textPrimary,
+                  valueColor: FigmaColors.textPrim(context),
                 ),
               ),
               const SizedBox(width: 12),
@@ -198,7 +198,7 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
                     settings.windSpeedUnit,
                   ),
                   subValue: '(${_windDirectionIndo(slot.windFrom)})',
-                  valueColor: FigmaColors.textPrimary,
+                  valueColor: FigmaColors.textPrim(context),
                 ),
               ),
               const SizedBox(width: 12),
@@ -218,14 +218,14 @@ class _WeatherSlotDetailSheet extends StatelessWidget {
             child: ElevatedButton(
               onPressed: () => Navigator.of(context).pop(),
               style: ElevatedButton.styleFrom(
-                backgroundColor: FigmaColors.surfaceElevated,
-                foregroundColor: FigmaColors.textPrimary,
+                backgroundColor: FigmaColors.surfaceElev(context),
+                foregroundColor: FigmaColors.textPrim(context),
                 elevation: 0,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(24),
                 ),
               ),
-              child: const Text(
+              child: Text(
                 'Tutup',
                 style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
               ),
@@ -253,19 +253,19 @@ class _DetailMetricCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
-        color: FigmaColors.bgDark.withValues(alpha: 0.55),
+        color: FigmaColors.bg(context).withValues(alpha: 0.55),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: FigmaColors.borderSubtle),
+        border: Border.all(color: FigmaColors.border(context)),
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Text(
             label,
-            style: const TextStyle(
-              color: FigmaColors.textSecondary,
+            style: TextStyle(
+              color: FigmaColors.textSec(context),
               fontSize: 11.5,
               fontWeight: FontWeight.w500,
             ),
@@ -291,8 +291,8 @@ class _DetailMetricCard extends StatelessWidget {
                 const SizedBox(width: 4),
                 Text(
                   subValue!,
-                  style: const TextStyle(
-                    color: FigmaColors.textSecondary,
+                  style: TextStyle(
+                    color: FigmaColors.textSec(context),
                     fontSize: 11,
                   ),
                 ),
