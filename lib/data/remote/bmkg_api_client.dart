@@ -174,8 +174,7 @@ class BmkgApiClient {
       return (
         isConnected: false,
         latencyMs: stopwatch.elapsedMilliseconds,
-        message:
-            'Tidak ada koneksi internet pada perangkat. Periksa Wi-Fi atau data seluler.',
+        message: 'Tidak ada koneksi internet pada perangkat. Periksa Wi-Fi atau data seluler.',
       );
     }
 

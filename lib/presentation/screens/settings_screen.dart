@@ -78,9 +78,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 decoration: BoxDecoration(
                   color: cyan.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: cyan.withValues(alpha: 0.35),
-                  ),
+                  border: Border.all(color: cyan.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   'PENGATURAN',
@@ -204,10 +202,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         activeCardSubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: textSec,
-                          fontSize: 11.5,
-                        ),
+                        style: TextStyle(color: textSec, fontSize: 11.5),
                       ),
                     ],
                   ),
@@ -315,10 +310,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
 
                 // Switch Efek Cahaya Atmosferik
@@ -339,10 +331,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             'Frosted glass & pendar radar',
-                            style: TextStyle(
-                              color: textSec,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: textSec, fontSize: 12),
                           ),
                         ],
                       ),
@@ -380,10 +369,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               Text(
                 'Standar BMKG',
-                style: TextStyle(
-                  color: textSec,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: textSec, fontSize: 11),
               ),
             ],
           ),
@@ -400,11 +386,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // Satuan Suhu
                 Row(
                   children: [
-                    Icon(
-                      Icons.thermostat_rounded,
-                      color: amber,
-                      size: 20,
-                    ),
+                    Icon(Icons.thermostat_rounded, color: amber, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -452,20 +434,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
 
                 // Kecepatan Angin (km/jam | knot | m/s)
                 Row(
                   children: [
-                    Icon(
-                      Icons.air_rounded,
-                      color: cyan,
-                      size: 20,
-                    ),
+                    Icon(Icons.air_rounded, color: cyan, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -522,10 +497,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
 
                 // Zona Waktu
@@ -618,10 +590,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     Text(
                       'Data Tersimpan',
-                      style: TextStyle(
-                        color: textSec,
-                        fontSize: 12.5,
-                      ),
+                      style: TextStyle(color: textSec, fontSize: 12.5),
                     ),
                     cacheStatsAsync.when(
                       loading: () => Text(
@@ -773,13 +742,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   letterSpacing: 0.8,
                 ),
               ),
-              Text(
-                'Resmi',
-                style: TextStyle(
-                  color: textSec,
-                  fontSize: 11,
-                ),
-              ),
+              Text('Resmi', style: TextStyle(color: textSec, fontSize: 11)),
             ],
           ),
           const SizedBox(height: 10),
@@ -823,10 +786,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             'api.bmkg.go.id (Data Terbuka)',
-                            style: TextStyle(
-                              color: cyan,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: cyan, fontSize: 12),
                           ),
                         ],
                       ),
@@ -851,26 +811,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   ],
                 ),
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: textSec,
-                      size: 18,
-                    ),
+                    Icon(Icons.info_outline_rounded, color: textSec, size: 18),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Aplikasi Cuaca Indonesia',
-                        style: TextStyle(
-                          color: textSec,
-                          fontSize: 12.5,
-                        ),
+                        style: TextStyle(color: textSec, fontSize: 12.5),
                       ),
                     ),
                     Text(
@@ -906,10 +856,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Text(
                   'Prakiraan cuaca maritim & daratan berbasis data publik',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: textSec,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: textSec, fontSize: 11),
                 ),
               ],
             ),
@@ -1026,15 +973,13 @@ class _ConnectionTestResultCard extends StatelessWidget {
   final ({bool isConnected, int latencyMs, String message}) result;
   final DateTime? testedAt;
 
-  const _ConnectionTestResultCard({
-    required this.result,
-    this.testedAt,
-  });
+  const _ConnectionTestResultCard({required this.result, this.testedAt});
 
   @override
   Widget build(BuildContext context) {
-    final accent =
-        result.isConnected ? FigmaColors.greenAccent : FigmaColors.neonCoral;
+    final accent = result.isConnected
+        ? FigmaColors.greenAccent
+        : FigmaColors.neonCoral;
     final statusTitle = result.isConnected
         ? 'Status Server BMKG: Aktif'
         : 'Status Server BMKG: Tidak Terhubung';

@@ -199,11 +199,10 @@ class _RegionSearchSheetState extends ConsumerState<RegionSearchSheet> {
                       return ListTile(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
-                          side: BorderSide(
-                            color: FigmaColors.border(context),
-                          ),
+                          side: BorderSide(color: FigmaColors.border(context)),
                         ),
-                        tileColor: FigmaColors.bg(context).withValues(alpha: 0.4),
+                        tileColor: FigmaColors.bg(context)
+                            .withValues(alpha: 0.4),
                         leading: Icon(
                           Icons.location_on_outlined,
                           color: FigmaColors.neonPink,

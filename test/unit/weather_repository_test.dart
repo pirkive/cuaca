@@ -109,124 +109,117 @@ void main() {
   });
 
   group('WeatherRepository offline fallback & cache', () {
-    test('mengembalikan data live dan menyimpan ke SQLite saat API berhasil', () async {
+    test(
+      'mengembalikan data live dan menyimpan ke SQLite saat API berhasil',
+      () async {
+        when(() => mockDb.getWeatherCache(demangLocation.adm4))
+            .thenAnswer((_) async => null);
+        when(() => mockApi.fetchWeatherRawJson(demangLocation.adm4))
+            .thenAnswer((_) async => _sampleLiveJson);
+
+        final forecast = await repository.getForecast(demangLocation);
+
+        expect(forecast.isFromCache, isFalse);
+        expect(forecast.isOfflineMode, isFalse);
+        expect(forecast.isMockFallback, isFalse);
+        expect(forecast.location.village, 'Demang Lebar Daun');
+        verify(
+          () => mockDb.saveWeatherCache(
+            adm4: demangLocation.adm4,
+            jsonBody: _sampleLiveJson,
+            analysisDate: any(named: 'analysisDate'),
+          ),
+        ).called(1);
+      },
+    );
+
+    test(
+      'otomatis fallback ke cache SQLite terakhir saat API timeout',
+      () async {
+        final staleTime = DateTime.now().subtract(const Duration(hours: 6));
+        when(() => mockDb.getWeatherCache(demangLocation.adm4)).thenAnswer(
+          (_) async => {
+            'adm4': demangLocation.adm4,
+            'json_body': _sampleLiveJson,
+            'fetched_at': staleTime.millisecondsSinceEpoch,
+          },
+        );
+        when(() => mockApi.fetchWeatherRawJson(demangLocation.adm4))
+            .thenThrow(AppError.timeout());
+
+        final forecast = await repository.getForecast(demangLocation);
+
+        expect(forecast.isFromCache, isTrue);
+        expect(forecast.isOfflineMode, isTrue);
+        expect(forecast.isMockFallback, isFalse);
+        expect(forecast.location.village, 'Demang Lebar Daun');
+      },
+    );
+
+    test('otomatis fallback ke weather_mock.json untuk lokasi mana pun saat API gagal dan cache kosong', () async {
       when(() => mockDb.getWeatherCache(demangLocation.adm4))
           .thenAnswer((_) async => null);
       when(() => mockApi.fetchWeatherRawJson(demangLocation.adm4))
-          .thenAnswer((_) async => _sampleLiveJson);
-
-      final forecast = await repository.getForecast(demangLocation);
-
-      expect(forecast.isFromCache, isFalse);
-      expect(forecast.isOfflineMode, isFalse);
-      expect(forecast.isMockFallback, isFalse);
-      expect(forecast.location.village, 'Demang Lebar Daun');
-      verify(
-        () => mockDb.saveWeatherCache(
-          adm4: demangLocation.adm4,
-          jsonBody: _sampleLiveJson,
-          analysisDate: any(named: 'analysisDate'),
-        ),
-      ).called(1);
-    });
-
-    test('otomatis fallback ke cache SQLite terakhir saat API timeout', () async {
-      final staleTime = DateTime.now().subtract(const Duration(hours: 6));
-      when(() => mockDb.getWeatherCache(demangLocation.adm4)).thenAnswer(
-        (_) async => {
-          'adm4': demangLocation.adm4,
-          'json_body': _sampleLiveJson,
-          'fetched_at': staleTime.millisecondsSinceEpoch,
-        },
-      );
-      when(() => mockApi.fetchWeatherRawJson(demangLocation.adm4))
-          .thenThrow(AppError.timeout());
+          .thenThrow(AppError.network());
 
       final forecast = await repository.getForecast(demangLocation);
 
       expect(forecast.isFromCache, isTrue);
       expect(forecast.isOfflineMode, isTrue);
-      expect(forecast.isMockFallback, isFalse);
+      expect(forecast.isMockFallback, isTrue);
+      expect(forecast.location.adm4, demangLocation.adm4);
       expect(forecast.location.village, 'Demang Lebar Daun');
+      expect(forecast.slots, isNotEmpty);
     });
 
-    test(
-      'otomatis fallback ke weather_mock.json untuk lokasi mana pun saat API gagal dan cache kosong',
-      () async {
-        when(() => mockDb.getWeatherCache(demangLocation.adm4))
-            .thenAnswer((_) async => null);
-        when(() => mockApi.fetchWeatherRawJson(demangLocation.adm4))
-            .thenThrow(AppError.network());
+    test('otomatis fallback ke weather_mock.json untuk lokasi default saat cache kosong', () async {
+      when(() => mockDb.getWeatherCache(defaultPalembang.adm4))
+          .thenAnswer((_) async => null);
+      when(() => mockApi.fetchWeatherRawJson(defaultPalembang.adm4))
+          .thenThrow(AppError.timeout());
 
-        final forecast = await repository.getForecast(demangLocation);
+      final forecast = await repository.getForecast(defaultPalembang);
 
-        expect(forecast.isFromCache, isTrue);
-        expect(forecast.isOfflineMode, isTrue);
-        expect(forecast.isMockFallback, isTrue);
-        expect(forecast.location.adm4, demangLocation.adm4);
-        expect(forecast.location.village, 'Demang Lebar Daun');
-        expect(forecast.slots, isNotEmpty);
-      },
-    );
+      expect(forecast.isFromCache, isTrue);
+      expect(forecast.isOfflineMode, isTrue);
+      expect(forecast.isMockFallback, isTrue);
+      expect(forecast.location.village, '24 Ilir');
+    });
 
-    test(
-      'otomatis fallback ke weather_mock.json untuk lokasi default saat cache kosong',
-      () async {
-        when(() => mockDb.getWeatherCache(defaultPalembang.adm4))
-            .thenAnswer((_) async => null);
-        when(() => mockApi.fetchWeatherRawJson(defaultPalembang.adm4))
-            .thenThrow(AppError.timeout());
+    test('menandai Mode Offline jika cache SQLite masih segar tetapi perangkat offline', () async {
+      final freshTime = DateTime.now().subtract(const Duration(minutes: 15));
+      when(() => mockDb.getWeatherCache(demangLocation.adm4)).thenAnswer(
+        (_) async => {
+          'adm4': demangLocation.adm4,
+          'json_body': _sampleLiveJson,
+          'fetched_at': freshTime.millisecondsSinceEpoch,
+        },
+      );
+      when(() => mockApi.hasInternetConnection())
+          .thenAnswer((_) async => false);
 
-        final forecast = await repository.getForecast(defaultPalembang);
+      final forecast = await repository.getForecast(demangLocation);
 
-        expect(forecast.isFromCache, isTrue);
-        expect(forecast.isOfflineMode, isTrue);
-        expect(forecast.isMockFallback, isTrue);
-        expect(forecast.location.village, '24 Ilir');
-      },
-    );
+      expect(forecast.isFromCache, isTrue);
+      expect(forecast.isOfflineMode, isTrue);
+      verifyNever(() => mockApi.fetchWeatherRawJson(any()));
+    });
 
-    test(
-      'menandai Mode Offline jika cache SQLite masih segar tetapi perangkat offline',
-      () async {
-        final freshTime = DateTime.now().subtract(const Duration(minutes: 15));
-        when(() => mockDb.getWeatherCache(demangLocation.adm4)).thenAnswer(
-          (_) async => {
-            'adm4': demangLocation.adm4,
-            'json_body': _sampleLiveJson,
-            'fetched_at': freshTime.millisecondsSinceEpoch,
-          },
-        );
-        when(() => mockApi.hasInternetConnection())
-            .thenAnswer((_) async => false);
+    test('tidak menampilkan Mode Offline jika cache segar dipakai saat perangkat online', () async {
+      final freshTime = DateTime.now().subtract(const Duration(minutes: 15));
+      when(() => mockDb.getWeatherCache(demangLocation.adm4)).thenAnswer(
+        (_) async => {
+          'adm4': demangLocation.adm4,
+          'json_body': _sampleLiveJson,
+          'fetched_at': freshTime.millisecondsSinceEpoch,
+        },
+      );
+      when(() => mockApi.hasInternetConnection()).thenAnswer((_) async => true);
 
-        final forecast = await repository.getForecast(demangLocation);
+      final forecast = await repository.getForecast(demangLocation);
 
-        expect(forecast.isFromCache, isTrue);
-        expect(forecast.isOfflineMode, isTrue);
-        verifyNever(() => mockApi.fetchWeatherRawJson(any()));
-      },
-    );
-
-    test(
-      'tidak menampilkan Mode Offline jika cache segar dipakai saat perangkat online',
-      () async {
-        final freshTime = DateTime.now().subtract(const Duration(minutes: 15));
-        when(() => mockDb.getWeatherCache(demangLocation.adm4)).thenAnswer(
-          (_) async => {
-            'adm4': demangLocation.adm4,
-            'json_body': _sampleLiveJson,
-            'fetched_at': freshTime.millisecondsSinceEpoch,
-          },
-        );
-        when(() => mockApi.hasInternetConnection())
-            .thenAnswer((_) async => true);
-
-        final forecast = await repository.getForecast(demangLocation);
-
-        expect(forecast.isFromCache, isTrue);
-        expect(forecast.isOfflineMode, isFalse);
-      },
-    );
+      expect(forecast.isFromCache, isTrue);
+      expect(forecast.isOfflineMode, isFalse);
+    });
   });
 }

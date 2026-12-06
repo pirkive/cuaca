@@ -84,23 +84,26 @@ void main() {
   }
 
   group('BmkgApiClient', () {
-    test('langsung gagal cepat jika perangkat tidak memiliki koneksi jaringan', () async {
-      final adapter = _StubHttpClientAdapter((_, _) async {
-        return _jsonResponseBody(_validBmkgSampleJson);
-      });
-      final client = BmkgApiClient(
-        dio: buildDioWithAdapter(adapter),
-        connectivityChecker: () async => false,
-      );
+    test(
+      'langsung gagal cepat jika perangkat tidak memiliki koneksi jaringan',
+      () async {
+        final adapter = _StubHttpClientAdapter((_, _) async {
+          return _jsonResponseBody(_validBmkgSampleJson);
+        });
+        final client = BmkgApiClient(
+          dio: buildDioWithAdapter(adapter),
+          connectivityChecker: () async => false,
+        );
 
-      await expectLater(
-        () => client.fetchWeatherRawJson('16.71.04.1003'),
-        throwsA(
-          isA<AppError>().having((e) => e.type, 'type', AppErrorType.network),
-        ),
-      );
-      expect(adapter.callCount, 0);
-    });
+        await expectLater(
+          () => client.fetchWeatherRawJson('16.71.04.1003'),
+          throwsA(
+            isA<AppError>().having((e) => e.type, 'type', AppErrorType.network),
+          ),
+        );
+        expect(adapter.callCount, 0);
+      },
+    );
 
     test('tidak mengulang berkali-kali saat server timeout agar loading tidak macet', () async {
       final adapter = _StubHttpClientAdapter((options, _) async {
@@ -123,22 +126,25 @@ void main() {
       expect(adapter.callCount, 1);
     });
 
-    test('melakukan 1 kali retry cepat untuk error server 503 sementara', () async {
-      final adapter = _StubHttpClientAdapter((options, attempt) async {
-        if (attempt == 1) {
-          return _jsonResponseBody('Service Unavailable', statusCode: 503);
-        }
-        return _jsonResponseBody(_validBmkgSampleJson);
-      });
-      final client = BmkgApiClient(
-        dio: buildDioWithAdapter(adapter),
-        connectivityChecker: () async => true,
-      );
+    test(
+      'melakukan 1 kali retry cepat untuk error server 503 sementara',
+      () async {
+        final adapter = _StubHttpClientAdapter((options, attempt) async {
+          if (attempt == 1) {
+            return _jsonResponseBody('Service Unavailable', statusCode: 503);
+          }
+          return _jsonResponseBody(_validBmkgSampleJson);
+        });
+        final client = BmkgApiClient(
+          dio: buildDioWithAdapter(adapter),
+          connectivityChecker: () async => true,
+        );
 
-      final result = await client.fetchWeatherRawJson('16.71.04.1003');
-      expect(adapter.callCount, 2);
-      expect(jsonDecode(result), contains('data'));
-    });
+        final result = await client.fetchWeatherRawJson('16.71.04.1003');
+        expect(adapter.callCount, 2);
+        expect(jsonDecode(result), contains('data'));
+      },
+    );
 
     test('menolak payload HTML/non-JSON walau status HTTP 200', () async {
       final adapter = _StubHttpClientAdapter((_, _) async {
@@ -184,21 +190,24 @@ void main() {
       expect(result.message, contains('ms'));
     });
 
-    test('pingBmkgServer melaporkan status non-aktif saat perangkat offline', () async {
-      final adapter = _StubHttpClientAdapter((_, _) async {
-        return _jsonResponseBody(_validBmkgSampleJson);
-      });
-      final client = BmkgApiClient(
-        dio: buildDioWithAdapter(adapter),
-        connectivityChecker: () async => false,
-      );
+    test(
+      'pingBmkgServer melaporkan status non-aktif saat perangkat offline',
+      () async {
+        final adapter = _StubHttpClientAdapter((_, _) async {
+          return _jsonResponseBody(_validBmkgSampleJson);
+        });
+        final client = BmkgApiClient(
+          dio: buildDioWithAdapter(adapter),
+          connectivityChecker: () async => false,
+        );
 
-      final result = await client.pingBmkgServer();
+        final result = await client.pingBmkgServer();
 
-      expect(result.isConnected, isFalse);
-      expect(adapter.callCount, 0);
-      expect(result.message, contains('Tidak ada koneksi internet'));
-    });
+        expect(result.isConnected, isFalse);
+        expect(adapter.callCount, 0);
+        expect(result.message, contains('Tidak ada koneksi internet'));
+      },
+    );
 
     test('pingBmkgServer menangani timeout server dengan aman', () async {
       final adapter = _StubHttpClientAdapter((options, _) async {

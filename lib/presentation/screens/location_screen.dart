@@ -142,9 +142,8 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                             vertical: 8,
                           ),
                           decoration: BoxDecoration(
-                            color: FigmaColors.surfaceElev(context).withValues(
-                              alpha: 0.95,
-                            ),
+                            color: FigmaColors.surfaceElev(context)
+                                .withValues(alpha: 0.95),
                             borderRadius: BorderRadius.circular(24),
                             border: Border.all(
                               color: FigmaColors.neonPink.withValues(
@@ -187,9 +186,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                               Container(
                                 height: 14,
                                 width: 1,
-                                margin: EdgeInsets.symmetric(
-                                  horizontal: 8,
-                                ),
+                                margin: EdgeInsets.symmetric(horizontal: 8),
                                 color: FigmaColors.border(context),
                               ),
                               WeatherArtIcon.fromCode(
@@ -232,10 +229,7 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                   top: 14,
                   left: 14,
                   child: Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 12,
-                      vertical: 7,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 12, vertical: 7),
                     decoration: BoxDecoration(
                       color: FigmaColors.bg(context).withValues(alpha: 0.78),
                       borderRadius: BorderRadius.circular(20),
@@ -647,7 +641,9 @@ class _LocationScreenState extends ConsumerState<LocationScreen> {
                     selectedColor: FigmaColors.neonPink,
                     backgroundColor: FigmaColors.surfaceElev(context),
                     labelStyle: TextStyle(
-                      color: active ? Colors.white : FigmaColors.textPrim(context),
+                      color: active
+                          ? Colors.white
+                          : FigmaColors.textPrim(context),
                       fontSize: 12.5,
                     ),
                     onSelected: (_) {

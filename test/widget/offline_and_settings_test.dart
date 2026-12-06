@@ -70,10 +70,7 @@ void main() {
     );
   });
 
-  Widget wrapWithProviders(
-    Widget child, {
-    WeatherRepository? repository,
-  }) {
+  Widget wrapWithProviders(Widget child, {WeatherRepository? repository}) {
     final mockRepo = repository ?? _MockWeatherRepository();
     return ProviderScope(
       overrides: [
@@ -124,15 +121,14 @@ void main() {
     'Setelan tombol Uji Koneksi BMKG menjalankan ping asli dan menampilkan status aktif beserta latensi',
     (tester) async {
       final mockRepo = _MockWeatherRepository();
-      when(
-        () => mockRepo.testBmkgConnection(adm4: any(named: 'adm4')),
-      ).thenAnswer(
-        (_) async => (
-          isConnected: true,
-          latencyMs: 148,
-          message: 'Server BMKG aktif • Waktu respons 148 ms',
-        ),
-      );
+      when(() => mockRepo.testBmkgConnection(adm4: any(named: 'adm4')))
+          .thenAnswer(
+            (_) async => (
+              isConnected: true,
+              latencyMs: 148,
+              message: 'Server BMKG aktif • Waktu respons 148 ms',
+            ),
+          );
       when(() => mockRepo.getCacheStats())
           .thenAnswer((_) async => (cachedCount: 0, approximateBytes: 0));
 
@@ -149,9 +145,8 @@ void main() {
       await tester.tap(pingButton);
       await tester.pumpAndSettle();
 
-      verify(
-        () => mockRepo.testBmkgConnection(adm4: '16.71.04.1003'),
-      ).called(1);
+      verify(() => mockRepo.testBmkgConnection(adm4: '16.71.04.1003'))
+          .called(1);
       expect(find.text('Aktif • 148 ms'), findsOneWidget);
       expect(find.text('Status Server BMKG: Aktif'), findsOneWidget);
       expect(

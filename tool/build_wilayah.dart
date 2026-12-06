@@ -90,17 +90,10 @@ void main() {
         final city = cities[cityCode] ?? '';
         final district = districts[distCode] ?? '';
         final village = v.nama;
-        final searchText =
-            '$village $district $city $province ${v.kode}'.toLowerCase();
+        final searchText = '$village $district $city $province ${v.kode}'
+            .toLowerCase();
 
-        stmt.execute([
-          v.kode,
-          village,
-          district,
-          city,
-          province,
-          searchText,
-        ]);
+        stmt.execute([v.kode, village, district, city, province, searchText]);
       }
       db.execute('COMMIT;');
     } catch (e) {
@@ -126,9 +119,7 @@ void main() {
 /// Mengekstrak pasangan ('kode', 'nama') dari perintah INSERT INTO wilayah.
 Iterable<({String kode, String nama})> _extractKodeNamaPairs(String sql) sync* {
   final kodeRegex = RegExp(r'^\d{2}(?:\.\d{2}){0,2}(?:\.\d{4})?$');
-  final tupleRegex = RegExp(
-    r"\(\s*'([\d.]+)'\s*,\s*'((?:[^']|'')*)'\s*\)",
-  );
+  final tupleRegex = RegExp(r"\(\s*'([\d.]+)'\s*,\s*'((?:[^']|'')*)'\s*\)");
 
   for (final rawLine in sql.split('\n')) {
     final line = rawLine.trim();

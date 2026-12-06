@@ -101,10 +101,7 @@ class WeatherAlertSheet extends StatelessWidget {
                         '${activeLocation.village}, ${activeLocation.shortCityName} • ADM4 ${activeLocation.adm4}',
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: textSec,
-                          fontSize: 11.5,
-                        ),
+                        style: TextStyle(color: textSec, fontSize: 11.5),
                       ),
                     ],
                   ),
@@ -257,8 +254,7 @@ class WeatherAlertSheet extends StatelessWidget {
       return [
         _WeatherAlertItem(
           title: 'Menunggu Data Prakiraan BMKG',
-          description:
-              'Belum ada data prakiraan terbaru untuk dianalisis. Ketuk Perbarui untuk mengambil data.',
+          description: 'Belum ada data prakiraan terbaru untuk dianalisis. Ketuk Perbarui untuk mengambil data.',
           timeLabel: 'Status sinkronisasi',
           accentColor: cyan,
           icon: Icons.cloud_sync_rounded,
