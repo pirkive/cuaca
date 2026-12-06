@@ -103,48 +103,48 @@ class _RegionSearchSheetState extends ConsumerState<RegionSearchSheet> {
               width: 36,
               height: 4,
               decoration: BoxDecoration(
-                color: FigmaColors.textMuted.withValues(alpha: 0.5),
+                color: FigmaColors.textMut(context).withValues(alpha: 0.5),
                 borderRadius: BorderRadius.circular(2),
               ),
             ),
           ),
-          const SizedBox(height: 14),
+          SizedBox(height: 14),
           Text(
             widget.title,
-            style: const TextStyle(
-              color: FigmaColors.textPrimary,
+            style: TextStyle(
+              color: FigmaColors.textPrim(context),
               fontSize: 17,
               fontWeight: FontWeight.w700,
             ),
           ),
           if (widget.subtitle != null) ...[
-            const SizedBox(height: 4),
+            SizedBox(height: 4),
             Text(
               widget.subtitle!,
-              style: const TextStyle(
-                color: FigmaColors.textSecondary,
+              style: TextStyle(
+                color: FigmaColors.textSec(context),
                 fontSize: 12,
               ),
             ),
           ],
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           TextField(
             controller: _controller,
             autofocus: true,
             onChanged: _onQueryChanged,
-            style: const TextStyle(color: FigmaColors.textPrimary),
+            style: TextStyle(color: FigmaColors.textPrim(context)),
             decoration: InputDecoration(
               hintText: 'Ketik kelurahan, kecamatan, kota, atau kode ADM4...',
-              hintStyle: const TextStyle(
-                color: FigmaColors.textSecondary,
+              hintStyle: TextStyle(
+                color: FigmaColors.textSec(context),
                 fontSize: 13,
               ),
-              prefixIcon: const Icon(
+              prefixIcon: Icon(
                 Icons.search_rounded,
                 color: FigmaColors.cyanAccent,
               ),
               suffixIcon: _isLoading
-                  ? const Padding(
+                  ? Padding(
                       padding: EdgeInsets.all(13),
                       child: SizedBox(
                         width: 16,
@@ -158,68 +158,68 @@ class _RegionSearchSheetState extends ConsumerState<RegionSearchSheet> {
                   : (_controller.text.isNotEmpty
                         ? IconButton(
                             onPressed: _clearQuery,
-                            icon: const Icon(
+                            icon: Icon(
                               Icons.close_rounded,
-                              color: FigmaColors.textSecondary,
+                              color: FigmaColors.textSec(context),
                               size: 18,
                             ),
                           )
                         : null),
               filled: true,
-              fillColor: FigmaColors.bgDark.withValues(alpha: 0.6),
+              fillColor: FigmaColors.bg(context).withValues(alpha: 0.6),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(22),
-                borderSide: const BorderSide(color: FigmaColors.borderSubtle),
+                borderSide: BorderSide(color: FigmaColors.border(context)),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(22),
-                borderSide: const BorderSide(color: FigmaColors.borderSubtle),
+                borderSide: BorderSide(color: FigmaColors.border(context)),
               ),
             ),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: 12),
           ConstrainedBox(
             constraints: const BoxConstraints(maxHeight: 300),
             child: _results.isEmpty && !_isLoading
-                ? const Padding(
+                ? Padding(
                     padding: EdgeInsets.symmetric(vertical: 24),
                     child: Center(
                       child: Text(
                         'Wilayah tidak ditemukan.',
-                        style: TextStyle(color: FigmaColors.textSecondary),
+                        style: TextStyle(color: FigmaColors.textSec(context)),
                       ),
                     ),
                   )
                 : ListView.separated(
                     shrinkWrap: true,
                     itemCount: _results.length,
-                    separatorBuilder: (_, _) => const SizedBox(height: 8),
+                    separatorBuilder: (_, _) => SizedBox(height: 8),
                     itemBuilder: (_, idx) {
                       final item = _results[idx];
                       return ListTile(
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
-                          side: const BorderSide(
-                            color: FigmaColors.borderSubtle,
+                          side: BorderSide(
+                            color: FigmaColors.border(context),
                           ),
                         ),
-                        tileColor: FigmaColors.bgDark.withValues(alpha: 0.4),
-                        leading: const Icon(
+                        tileColor: FigmaColors.bg(context).withValues(alpha: 0.4),
+                        leading: Icon(
                           Icons.location_on_outlined,
                           color: FigmaColors.neonPink,
                         ),
                         title: Text(
                           'Kel. ${item.village}',
-                          style: const TextStyle(
-                            color: FigmaColors.textPrimary,
+                          style: TextStyle(
+                            color: FigmaColors.textPrim(context),
                             fontSize: 14,
                             fontWeight: FontWeight.w600,
                           ),
                         ),
                         subtitle: Text(
                           '${item.district}, ${item.city} • ${item.adm4}',
-                          style: const TextStyle(
-                            color: FigmaColors.textSecondary,
+                          style: TextStyle(
+                            color: FigmaColors.textSec(context),
                             fontSize: 11.5,
                           ),
                         ),

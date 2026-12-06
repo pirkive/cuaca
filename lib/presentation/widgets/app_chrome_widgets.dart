@@ -4,25 +4,70 @@ import '../../core/utils/weather_formatter.dart';
 import '../../domain/entities/location_and_settings.dart';
 import '../../domain/entities/weather_entities.dart';
 
-/// Warna token utama sesuai desain Figma
+/// Warna token utama sesuai desain Figma (mendukung Dark & Light Mode)
 class FigmaColors {
   FigmaColors._();
 
+  // --- Dark Mode Tokens ---
   static const Color bgDark = Color(0xFF0E0D15);
   static const Color surfaceDark = Color(0xFF191724);
   static const Color surfaceElevated = Color(0xFF221F30);
   static const Color borderSubtle = Color(0xFF2D2940);
 
+  // --- Light Mode Tokens ---
+  static const Color bgLight = Color(0xFFF6F5FA);
+  static const Color surfaceLight = Color(0xFFFFFFFF);
+  static const Color surfaceElevatedLight = Color(0xFFEDEAF5);
+  static const Color borderSubtleLight = Color(0xFFE2DFEC);
+
+  // --- Accents ---
   static const Color neonPink = Color(0xFFFF4D8D);
   static const Color neonPurple = Color(0xFFD926A9);
   static const Color neonCoral = Color(0xFFFF6B6B);
   static const Color cyanAccent = Color(0xFF38BDF8);
+  static const Color cyanAccentLight = Color(0xFF0284C7);
   static const Color amberAccent = Color(0xFFFBBF24);
+  static const Color amberAccentLight = Color(0xFFD97706);
   static const Color greenAccent = Color(0xFF34D399);
 
+  // --- Text Tokens ---
   static const Color textPrimary = Color(0xFFF8FAFC);
   static const Color textSecondary = Color(0xFF94A3B8);
   static const Color textMuted = Color(0xFF64748B);
+
+  static const Color textPrimaryLight = Color(0xFF181424);
+  static const Color textSecondaryLight = Color(0xFF475569);
+  static const Color textMutedLight = Color(0xFF64748B);
+
+  // --- Theme-Aware Helpers ---
+  static bool isDark(BuildContext context) =>
+      Theme.of(context).brightness == Brightness.dark;
+
+  static Color bg(BuildContext context) => isDark(context) ? bgDark : bgLight;
+
+  static Color surface(BuildContext context) =>
+      isDark(context) ? surfaceDark : surfaceLight;
+
+  static Color surfaceElev(BuildContext context) =>
+      isDark(context) ? surfaceElevated : surfaceElevatedLight;
+
+  static Color border(BuildContext context) =>
+      isDark(context) ? borderSubtle : borderSubtleLight;
+
+  static Color textPrim(BuildContext context) =>
+      isDark(context) ? textPrimary : textPrimaryLight;
+
+  static Color textSec(BuildContext context) =>
+      isDark(context) ? textSecondary : textSecondaryLight;
+
+  static Color textMut(BuildContext context) =>
+      isDark(context) ? textMuted : textMutedLight;
+
+  static Color cyan(BuildContext context) =>
+      isDark(context) ? cyanAccent : cyanAccentLight;
+
+  static Color amber(BuildContext context) =>
+      isDark(context) ? amberAccent : amberAccentLight;
 
   static const LinearGradient primaryPillGradient = LinearGradient(
     begin: Alignment.centerLeft,
@@ -58,6 +103,7 @@ class GlobalTopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final headerText =
         '${activeLocation.shortCityName} (${activeLocation.village})';
+    final cyanColor = FigmaColors.cyan(context);
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
@@ -75,15 +121,15 @@ class GlobalTopBar extends StatelessWidget {
                 height: 44,
                 padding: const EdgeInsets.symmetric(horizontal: 14),
                 decoration: BoxDecoration(
-                  color: FigmaColors.surfaceDark,
+                  color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: FigmaColors.borderSubtle),
+                  border: Border.all(color: FigmaColors.border(context)),
                 ),
                 child: Row(
                   children: [
-                    const Icon(
+                    Icon(
                       Icons.search_rounded,
-                      color: FigmaColors.cyanAccent,
+                      color: cyanColor,
                       size: 18,
                     ),
                     const SizedBox(width: 8),
@@ -92,8 +138,8 @@ class GlobalTopBar extends StatelessWidget {
                         headerText,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(
-                          color: FigmaColors.textPrimary,
+                        style: TextStyle(
+                          color: FigmaColors.textPrim(context),
                           fontSize: 13,
                           fontWeight: FontWeight.w500,
                         ),
@@ -106,16 +152,16 @@ class GlobalTopBar extends StatelessWidget {
                         vertical: 3,
                       ),
                       decoration: BoxDecoration(
-                        color: FigmaColors.cyanAccent.withValues(alpha: 0.14),
+                        color: cyanColor.withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: FigmaColors.cyanAccent.withValues(alpha: 0.35),
+                          color: cyanColor.withValues(alpha: 0.35),
                         ),
                       ),
-                      child: const Text(
+                      child: Text(
                         'ADM4',
                         style: TextStyle(
-                          color: FigmaColors.cyanAccent,
+                          color: cyanColor,
                           fontSize: 10,
                           fontWeight: FontWeight.w700,
                           letterSpacing: 0.4,
@@ -158,14 +204,14 @@ class _CircleIconButton extends StatelessWidget {
         width: 44,
         height: 44,
         decoration: BoxDecoration(
-          color: FigmaColors.surfaceDark,
+          color: FigmaColors.surface(context),
           shape: BoxShape.circle,
-          border: Border.all(color: FigmaColors.borderSubtle),
+          border: Border.all(color: FigmaColors.border(context)),
         ),
         child: Stack(
           alignment: Alignment.center,
           children: [
-            Icon(icon, color: FigmaColors.textPrimary, size: 20),
+            Icon(icon, color: FigmaColors.textPrim(context), size: 20),
             if (showBadge)
               Positioned(
                 top: 11,
@@ -209,18 +255,20 @@ class FloatingBottomNavBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = FigmaColors.isDark(context);
+
     return SafeArea(
       top: false,
       child: Container(
         margin: const EdgeInsets.fromLTRB(16, 4, 16, 12),
         padding: const EdgeInsets.all(6),
         decoration: BoxDecoration(
-          color: FigmaColors.surfaceDark.withValues(alpha: 0.96),
+          color: FigmaColors.surface(context).withValues(alpha: 0.96),
           borderRadius: BorderRadius.circular(36),
-          border: Border.all(color: FigmaColors.borderSubtle),
+          border: Border.all(color: FigmaColors.border(context)),
           boxShadow: [
             BoxShadow(
-              color: Colors.black.withValues(alpha: 0.45),
+              color: Colors.black.withValues(alpha: isDark ? 0.45 : 0.12),
               blurRadius: 20,
               offset: const Offset(0, 8),
             ),
@@ -265,7 +313,7 @@ class FloatingBottomNavBar extends StatelessWidget {
                         size: 19,
                         color: isSelected
                             ? Colors.white
-                            : FigmaColors.textSecondary,
+                            : FigmaColors.textSec(context),
                       ),
                       const SizedBox(height: 3),
                       Text(
@@ -280,7 +328,7 @@ class FloatingBottomNavBar extends StatelessWidget {
                           letterSpacing: 0.3,
                           color: isSelected
                               ? Colors.white
-                              : FigmaColors.textSecondary,
+                              : FigmaColors.textSec(context),
                         ),
                       ),
                     ],
@@ -310,6 +358,7 @@ class OfflineModeBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final amberColor = FigmaColors.amber(context);
     final description = forecast.isMockFallback
         ? 'Mode Offline • Menampilkan data cadangan lokal (cache kosong)'
         : 'Mode Offline • Menampilkan data tersimpan (${WeatherFormatter.formatHourWithZone(forecast.fetchedAt, forecast.location.timezoneLabel)})';
@@ -317,25 +366,25 @@ class OfflineModeBanner extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: FigmaColors.surfaceDark,
+        color: FigmaColors.surface(context),
         borderRadius: BorderRadius.circular(14),
         border: Border.all(
-          color: FigmaColors.amberAccent.withValues(alpha: 0.4),
+          color: amberColor.withValues(alpha: 0.4),
         ),
       ),
       child: Row(
         children: [
-          const Icon(
+          Icon(
             Icons.offline_bolt_rounded,
-            color: FigmaColors.amberAccent,
+            color: amberColor,
             size: 16,
           ),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               description,
-              style: const TextStyle(
-                color: FigmaColors.textSecondary,
+              style: TextStyle(
+                color: FigmaColors.textSec(context),
                 fontSize: 11.5,
                 fontWeight: FontWeight.w500,
               ),
@@ -348,21 +397,21 @@ class OfflineModeBanner extends StatelessWidget {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                 decoration: BoxDecoration(
-                  color: FigmaColors.amberAccent.withValues(alpha: 0.14),
+                  color: amberColor.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(10),
                 ),
                 child: isRetrying
-                    ? const SizedBox(
+                    ? SizedBox(
                         width: 12,
                         height: 12,
                         child: CircularProgressIndicator(
                           strokeWidth: 1.8,
-                          color: FigmaColors.amberAccent,
+                          color: amberColor,
                         ),
                       )
-                    : const Icon(
+                    : Icon(
                         Icons.refresh_rounded,
-                        color: FigmaColors.amberAccent,
+                        color: amberColor,
                         size: 14,
                       ),
               ),

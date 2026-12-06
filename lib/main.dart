@@ -1,7 +1,9 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import 'core/theme/app_theme.dart';
 import 'domain/entities/location_and_settings.dart';
+import 'domain/entities/weather_entities.dart';
 import 'presentation/providers/app_providers.dart';
 import 'presentation/screens/chart_screen.dart';
 import 'presentation/screens/favorites_screen.dart';
@@ -10,6 +12,7 @@ import 'presentation/screens/location_screen.dart';
 import 'presentation/screens/settings_screen.dart';
 import 'presentation/widgets/app_chrome_widgets.dart';
 import 'presentation/widgets/region_search_sheet.dart';
+import 'presentation/widgets/top_bar_sheets.dart';
 import 'services/location/location_service.dart';
 
 void main() {
@@ -32,25 +35,11 @@ class CuacaBmkgApp extends ConsumerWidget {
     };
 
     return MaterialApp(
-      title: 'Langit BMKG Indonesia',
+      title: 'Cuaca',
       debugShowCheckedModeBanner: false,
       themeMode: themeMode,
-      theme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: FigmaColors.bgDark,
-        colorScheme: const ColorScheme.dark(
-          primary: FigmaColors.neonPink,
-          secondary: FigmaColors.cyanAccent,
-          surface: FigmaColors.surfaceDark,
-        ),
-      ),
-      darkTheme: ThemeData.dark(useMaterial3: true).copyWith(
-        scaffoldBackgroundColor: FigmaColors.bgDark,
-        colorScheme: const ColorScheme.dark(
-          primary: FigmaColors.neonPink,
-          secondary: FigmaColors.cyanAccent,
-          surface: FigmaColors.surfaceDark,
-        ),
-      ),
+      theme: AppTheme.buildLightTheme(),
+      darkTheme: AppTheme.buildDarkTheme(),
       home: const MainShellScreen(),
     );
   }
@@ -65,6 +54,7 @@ class MainShellScreen extends ConsumerStatefulWidget {
 
 class _MainShellScreenState extends ConsumerState<MainShellScreen> {
   int _currentTabIndex = 0;
+  String? _lastReadAlertAdm4;
 
   @override
   Widget build(BuildContext context) {
@@ -73,25 +63,33 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
         LocationService.bundledRegions.first;
     final settings =
         ref.watch(userSettingsProvider).value ?? const UserSettings();
+    final forecast = ref.watch(weatherForecastProvider).value;
+
+    final hasUnreadAlert = _lastReadAlertAdm4 != activeLoc.adm4;
 
     return Scaffold(
-      backgroundColor: FigmaColors.bgDark,
+      backgroundColor: Theme.of(context).scaffoldBackgroundColor,
       body: SafeArea(
         bottom: false,
         child: Column(
           children: [
             GlobalTopBar(
               activeLocation: activeLoc,
+              hasUnreadAlert: hasUnreadAlert,
               onSearchTap: () => _openRegionSearchSheet(context),
-              onGridTap: () => setState(() => _currentTabIndex = 2),
+              onGridTap: () => _openQuickSummarySheet(
+                context,
+                activeLoc: activeLoc,
+                forecast: forecast,
+                settings: settings,
+              ),
               onNotificationTap: () {
-                ScaffoldMessenger.of(context).showSnackBar(
-                  SnackBar(
-                    content: Text(
-                      'Peringatan dini cuaca BMKG aktif untuk ${activeLoc.shortCityName} (${activeLoc.adm4}).',
-                    ),
-                    duration: const Duration(seconds: 2),
-                  ),
+                setState(() => _lastReadAlertAdm4 = activeLoc.adm4);
+                _openWeatherAlertSheet(
+                  context,
+                  activeLoc: activeLoc,
+                  forecast: forecast,
+                  settings: settings,
                 );
               },
             ),
@@ -134,7 +132,7 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
     showModalBottomSheet<void>(
       context: context,
       isScrollControlled: true,
-      backgroundColor: FigmaColors.surfaceDark,
+      backgroundColor: Theme.of(context).colorScheme.surface,
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
@@ -145,6 +143,52 @@ class _MainShellScreenState extends ConsumerState<MainShellScreen> {
           await ref.read(activeLocationProvider.notifier).setLocation(item);
           if (ctx.mounted) Navigator.of(ctx).pop();
         },
+      ),
+    );
+  }
+
+  void _openWeatherAlertSheet(
+    BuildContext context, {
+    required RegionLocation activeLoc,
+    required WeatherForecast? forecast,
+    required UserSettings settings,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      builder: (ctx) => WeatherAlertSheet(
+        activeLocation: activeLoc,
+        forecast: forecast,
+        settings: settings,
+        onRefreshTap: () => ref.invalidate(weatherForecastProvider),
+      ),
+    );
+  }
+
+  void _openQuickSummarySheet(
+    BuildContext context, {
+    required RegionLocation activeLoc,
+    required WeatherForecast? forecast,
+    required UserSettings settings,
+  }) {
+    showModalBottomSheet<void>(
+      context: context,
+      isScrollControlled: true,
+      backgroundColor: Theme.of(context).colorScheme.surface,
+      shape: const RoundedRectangleBorder(
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      builder: (ctx) => QuickSummarySheet(
+        activeLocation: activeLoc,
+        forecast: forecast,
+        settings: settings,
+        onSearchTap: () => _openRegionSearchSheet(context),
+        onRefreshTap: () => ref.invalidate(weatherForecastProvider),
+        onNavigateTab: (idx) => setState(() => _currentTabIndex = idx),
       ),
     );
   }

@@ -13,26 +13,40 @@ class AppColors {
   static const Color borderSubtle = Color(0x1AFFFFFF); // White 10%
   static const Color borderHighlight = Color(0x4DF044A5); // Pink 30%
 
+  // Base Light Surfaces (Mode Terang)
+  static const Color backgroundLight = Color(0xFFF6F5FA);
+  static const Color surfaceLight = Color(0xFFFFFFFF);
+  static const Color cardSurfaceLight = Color(0xFFFFFFFF);
+  static const Color cardSurfaceElevatedLight = Color(0xFFEDEAF5);
+  static const Color borderSubtleLight = Color(0x1A100D1B); // Dark 10%
+
   // Brand & Hero Gradients (lin ungu pink dari Figma)
   static const Color gradientPurple = Color(0xFFC72ACB);
   static const Color gradientPink = Color(0xFFEF398F);
   static const Color gradientCoral = Color(0xFFFF765E);
   static const Color primaryMagenta = Color(0xFFF044A5);
 
-  // Text Colors (dari Figma)
+  // Text Colors - Dark Mode
   static const Color textPrimary = Color(0xFFFFFFFF);
   static const Color textSecondary = Color(0xFFE7DFF4);
   static const Color textMuted = Color(0xFFDABFD1);
   static const Color textCaption = Color(0xFFA28A9A);
 
+  // Text Colors - Light Mode
+  static const Color textPrimaryLight = Color(0xFF181424);
+  static const Color textSecondaryLight = Color(0xFF433D56);
+  static const Color textMutedLight = Color(0xFF6B647D);
+  static const Color textCaptionLight = Color(0xFF837C96);
+
   // Metric Icon Accents (dari Figma)
   static const Color accentCyan = Color(0xFF69D6E8);
   static const Color accentCyanLight = Color(0xFF9BF0FF);
+  static const Color accentCyanDark = Color(0xFF0097B2);
   static const Color accentYellow = Color(0xFFFFD45A);
   static const Color accentOrange = Color(0xFFFF9B4A);
   static const Color accentCoral = Color(0xFFFF586F);
 
-  // Functional & Magnitude Badges (dari Dokumen Teknis)
+  // Functional & Magnitude Badges
   static const Color success = Color(0xFF2EBD85);
   static const Color warning = Color(0xFFF5A623);
   static const Color danger = Color(0xFFE5484D);
@@ -61,14 +75,18 @@ class AppWeatherTheme extends ThemeExtension<AppWeatherTheme> {
     required this.accentColor,
   });
 
-  /// Menghasilkan tema kartu hero dinamis berdasarkan kode cuaca & waktu lokal,
-  /// namun tetap menyatu harmonis dengan latar gelap aplikasi di Figma.
-  factory AppWeatherTheme.fromCategory(WeatherCategory category) {
+  factory AppWeatherTheme.fromCategory(
+    WeatherCategory category, {
+    bool isLight = false,
+  }) {
+    final cardBg = isLight ? AppColors.cardSurfaceLight : AppColors.cardSurface;
+    final cardBorder =
+        isLight ? AppColors.borderSubtleLight : AppColors.borderSubtle;
+
     switch (category) {
       case WeatherCategory.clearDay:
-        // Signature gradient "lin ungu pink" dari Figma untuk Cerah / Cerah Berawan
-        return const AppWeatherTheme(
-          heroGradient: LinearGradient(
+        return AppWeatherTheme(
+          heroGradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [
@@ -79,68 +97,69 @@ class AppWeatherTheme extends ThemeExtension<AppWeatherTheme> {
             stops: [0.0, 0.5, 1.0],
           ),
           onHeroText: AppColors.textPrimary,
-          cardColor: AppColors.cardSurface,
-          cardBorderColor: AppColors.borderSubtle,
+          cardColor: cardBg,
+          cardBorderColor: cardBorder,
           accentColor: AppColors.primaryMagenta,
         );
       case WeatherCategory.cloudy:
-        return const AppWeatherTheme(
-          heroGradient: LinearGradient(
+        return AppWeatherTheme(
+          heroGradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0xFF4A4E69), Color(0xFF22223B)],
           ),
           onHeroText: AppColors.textPrimary,
-          cardColor: AppColors.cardSurface,
-          cardBorderColor: AppColors.borderSubtle,
-          accentColor: AppColors.accentCyan,
+          cardColor: cardBg,
+          cardBorderColor: cardBorder,
+          accentColor: isLight ? AppColors.accentCyanDark : AppColors.accentCyan,
         );
       case WeatherCategory.rain:
-        return const AppWeatherTheme(
-          heroGradient: LinearGradient(
+        return AppWeatherTheme(
+          heroGradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0xFF2B5876), Color(0xFF1A2942)],
           ),
           onHeroText: AppColors.textPrimary,
-          cardColor: AppColors.cardSurface,
-          cardBorderColor: AppColors.borderSubtle,
-          accentColor: AppColors.accentCyan,
+          cardColor: cardBg,
+          cardBorderColor: cardBorder,
+          accentColor: isLight ? AppColors.accentCyanDark : AppColors.accentCyan,
         );
       case WeatherCategory.thunderstorm:
-        return const AppWeatherTheme(
-          heroGradient: LinearGradient(
+        return AppWeatherTheme(
+          heroGradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0xFF4A148C), Color(0xFF1A1A2E)],
           ),
           onHeroText: AppColors.textPrimary,
-          cardColor: AppColors.cardSurface,
+          cardColor: cardBg,
           cardBorderColor: AppColors.borderHighlight,
           accentColor: AppColors.accentYellow,
         );
       case WeatherCategory.hazeFog:
-        return const AppWeatherTheme(
-          heroGradient: LinearGradient(
+        return AppWeatherTheme(
+          heroGradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0xFF5C6B73), Color(0xFF253237)],
           ),
           onHeroText: AppColors.textPrimary,
-          cardColor: AppColors.cardSurface,
-          cardBorderColor: AppColors.borderSubtle,
-          accentColor: AppColors.textSecondary,
+          cardColor: cardBg,
+          cardBorderColor: cardBorder,
+          accentColor:
+              isLight ? AppColors.textSecondaryLight : AppColors.textSecondary,
         );
       case WeatherCategory.night:
-        return const AppWeatherTheme(
-          heroGradient: LinearGradient(
+        return AppWeatherTheme(
+          heroGradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: [Color(0xFF241B4B), Color(0xFF141128)],
           ),
           onHeroText: AppColors.textSecondary,
-          cardColor: AppColors.cardSurface,
-          cardBorderColor: AppColors.borderSubtle,
+          cardColor: cardBg,
+          cardBorderColor: cardBorder,
           accentColor: AppColors.primaryMagenta,
         );
     }
@@ -191,7 +210,10 @@ class AppTheme {
   static ThemeData buildDarkTheme({
     WeatherCategory weatherCategory = WeatherCategory.clearDay,
   }) {
-    final weatherExt = AppWeatherTheme.fromCategory(weatherCategory);
+    final weatherExt = AppWeatherTheme.fromCategory(
+      weatherCategory,
+      isLight: false,
+    );
 
     return ThemeData(
       useMaterial3: true,
@@ -209,7 +231,6 @@ class AppTheme {
         onError: AppColors.textPrimary,
       ),
       textTheme: const TextTheme(
-        // Suhu hero: 72/700 dengan tabularFigures
         displayLarge: TextStyle(
           fontSize: 72,
           fontWeight: FontWeight.w700,
@@ -217,25 +238,21 @@ class AppTheme {
           color: AppColors.textPrimary,
           fontFeatures: [FontFeature.tabularFigures()],
         ),
-        // Judul layar: 24/700
         headlineMedium: TextStyle(
           fontSize: 24,
           fontWeight: FontWeight.w700,
           color: AppColors.textPrimary,
         ),
-        // Judul section / kartu: 16/600
         titleMedium: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.w600,
           color: AppColors.textPrimary,
         ),
-        // Isi teks: 14/400
         bodyMedium: TextStyle(
           fontSize: 14,
           fontWeight: FontWeight.w400,
           color: AppColors.textSecondary,
         ),
-        // Caption: 12/400
         bodySmall: TextStyle(
           fontSize: 12,
           fontWeight: FontWeight.w400,
@@ -249,6 +266,71 @@ class AppTheme {
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(cardRadius),
           side: const BorderSide(color: AppColors.borderSubtle, width: 1),
+        ),
+      ),
+      extensions: [weatherExt],
+    );
+  }
+
+  static ThemeData buildLightTheme({
+    WeatherCategory weatherCategory = WeatherCategory.clearDay,
+  }) {
+    final weatherExt = AppWeatherTheme.fromCategory(
+      weatherCategory,
+      isLight: true,
+    );
+
+    return ThemeData(
+      useMaterial3: true,
+      brightness: Brightness.light,
+      fontFamily: 'Inter',
+      scaffoldBackgroundColor: AppColors.backgroundLight,
+      colorScheme: const ColorScheme.light(
+        primary: AppColors.primaryMagenta,
+        onPrimary: AppColors.textPrimary,
+        secondary: AppColors.accentCyanDark,
+        onSecondary: AppColors.surfaceLight,
+        surface: AppColors.cardSurfaceLight,
+        onSurface: AppColors.textPrimaryLight,
+        error: AppColors.danger,
+        onError: AppColors.textPrimary,
+      ),
+      textTheme: const TextTheme(
+        displayLarge: TextStyle(
+          fontSize: 72,
+          fontWeight: FontWeight.w700,
+          height: 1.0,
+          color: AppColors.textPrimaryLight,
+          fontFeatures: [FontFeature.tabularFigures()],
+        ),
+        headlineMedium: TextStyle(
+          fontSize: 24,
+          fontWeight: FontWeight.w700,
+          color: AppColors.textPrimaryLight,
+        ),
+        titleMedium: TextStyle(
+          fontSize: 16,
+          fontWeight: FontWeight.w600,
+          color: AppColors.textPrimaryLight,
+        ),
+        bodyMedium: TextStyle(
+          fontSize: 14,
+          fontWeight: FontWeight.w400,
+          color: AppColors.textSecondaryLight,
+        ),
+        bodySmall: TextStyle(
+          fontSize: 12,
+          fontWeight: FontWeight.w400,
+          color: AppColors.textCaptionLight,
+        ),
+      ),
+      cardTheme: CardThemeData(
+        color: AppColors.cardSurfaceLight,
+        elevation: 0,
+        margin: EdgeInsets.zero,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(cardRadius),
+          side: const BorderSide(color: AppColors.borderSubtleLight, width: 1),
         ),
       ),
       extensions: [weatherExt],
