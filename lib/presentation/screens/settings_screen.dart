@@ -36,7 +36,10 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     final favorites = ref.watch(favoritesProvider).value ?? const [];
     final forecast = ref.watch(weatherForecastProvider).value;
     final connectionTest = ref.watch(bmkgConnectionTestProvider);
-    final timezoneLabel = forecast?.location.timezoneLabel ?? 'WIB';
+    final timezoneDisplay = _resolveTimezoneDisplay(
+      adm4: activeLoc.adm4,
+      apiTimezoneLabel: forecast?.location.timezoneLabel,
+    );
     final initials = activeLoc.shortCityName.length >= 2
         ? activeLoc.shortCityName.substring(0, 2).toUpperCase()
         : 'PL';
@@ -530,7 +533,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         border: Border.all(color: border),
                       ),
                       child: Text(
-                        '$timezoneLabel (UTC+7)',
+                        timezoneDisplay,
                         style: TextStyle(
                           color: textPrim,
                           fontSize: 11.5,
@@ -864,6 +867,37 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
         ],
       ),
     );
+  }
+
+  String _resolveTimezoneDisplay({
+    required String adm4,
+    String? apiTimezoneLabel,
+  }) {
+    final normalized = apiTimezoneLabel?.trim().toUpperCase();
+    if (normalized == 'WITA') return 'WITA (UTC+8)';
+    if (normalized == 'WIT') return 'WIT (UTC+9)';
+    if (normalized == 'WIB') return 'WIB (UTC+7)';
+
+    final provinceCode = adm4.split('.').first;
+    const witProvinces = {'81', '82', '91', '92', '93', '94', '95', '96'};
+    const witaProvinces = {
+      '51',
+      '52',
+      '53',
+      '63',
+      '64',
+      '65',
+      '71',
+      '72',
+      '73',
+      '74',
+      '75',
+      '76',
+    };
+
+    if (witProvinces.contains(provinceCode)) return 'WIT (UTC+9)';
+    if (witaProvinces.contains(provinceCode)) return 'WITA (UTC+8)';
+    return 'WIB (UTC+7)';
   }
 
   ({String label, Color color}) _resolveSyncStatus({
