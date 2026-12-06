@@ -127,11 +127,7 @@ class GlobalTopBar extends StatelessWidget {
                 ),
                 child: Row(
                   children: [
-                    Icon(
-                      Icons.search_rounded,
-                      color: cyanColor,
-                      size: 18,
-                    ),
+                    Icon(Icons.search_rounded, color: cyanColor, size: 18),
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
@@ -368,17 +364,11 @@ class OfflineModeBanner extends StatelessWidget {
       decoration: BoxDecoration(
         color: FigmaColors.surface(context),
         borderRadius: BorderRadius.circular(14),
-        border: Border.all(
-          color: amberColor.withValues(alpha: 0.4),
-        ),
+        border: Border.all(color: amberColor.withValues(alpha: 0.4)),
       ),
       child: Row(
         children: [
-          Icon(
-            Icons.offline_bolt_rounded,
-            color: amberColor,
-            size: 16,
-          ),
+          Icon(Icons.offline_bolt_rounded, color: amberColor, size: 16),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
@@ -409,11 +399,7 @@ class OfflineModeBanner extends StatelessWidget {
                           color: amberColor,
                         ),
                       )
-                    : Icon(
-                        Icons.refresh_rounded,
-                        color: amberColor,
-                        size: 14,
-                      ),
+                    : Icon(Icons.refresh_rounded, color: amberColor, size: 14),
               ),
             ),
           ],

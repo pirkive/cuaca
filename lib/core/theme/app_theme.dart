@@ -80,8 +80,9 @@ class AppWeatherTheme extends ThemeExtension<AppWeatherTheme> {
     bool isLight = false,
   }) {
     final cardBg = isLight ? AppColors.cardSurfaceLight : AppColors.cardSurface;
-    final cardBorder =
-        isLight ? AppColors.borderSubtleLight : AppColors.borderSubtle;
+    final cardBorder = isLight
+        ? AppColors.borderSubtleLight
+        : AppColors.borderSubtle;
 
     switch (category) {
       case WeatherCategory.clearDay:
@@ -111,7 +112,9 @@ class AppWeatherTheme extends ThemeExtension<AppWeatherTheme> {
           onHeroText: AppColors.textPrimary,
           cardColor: cardBg,
           cardBorderColor: cardBorder,
-          accentColor: isLight ? AppColors.accentCyanDark : AppColors.accentCyan,
+          accentColor: isLight
+              ? AppColors.accentCyanDark
+              : AppColors.accentCyan,
         );
       case WeatherCategory.rain:
         return AppWeatherTheme(
@@ -123,7 +126,9 @@ class AppWeatherTheme extends ThemeExtension<AppWeatherTheme> {
           onHeroText: AppColors.textPrimary,
           cardColor: cardBg,
           cardBorderColor: cardBorder,
-          accentColor: isLight ? AppColors.accentCyanDark : AppColors.accentCyan,
+          accentColor: isLight
+              ? AppColors.accentCyanDark
+              : AppColors.accentCyan,
         );
       case WeatherCategory.thunderstorm:
         return AppWeatherTheme(
@@ -147,8 +152,9 @@ class AppWeatherTheme extends ThemeExtension<AppWeatherTheme> {
           onHeroText: AppColors.textPrimary,
           cardColor: cardBg,
           cardBorderColor: cardBorder,
-          accentColor:
-              isLight ? AppColors.textSecondaryLight : AppColors.textSecondary,
+          accentColor: isLight
+              ? AppColors.textSecondaryLight
+              : AppColors.textSecondary,
         );
       case WeatherCategory.night:
         return AppWeatherTheme(

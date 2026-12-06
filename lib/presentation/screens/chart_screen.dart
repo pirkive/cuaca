@@ -55,9 +55,8 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
         ref.watch(userSettingsProvider).value ?? const UserSettings();
 
     return forecastAsync.when(
-      loading: () => Center(
-        child: CircularProgressIndicator(color: FigmaColors.neonPink),
-      ),
+      loading: () =>
+          Center(child: CircularProgressIndicator(color: FigmaColors.neonPink)),
       error: (err, _) {
         final msg = err is AppError
             ? err.message
@@ -280,9 +279,12 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
                             vertical: 10,
                           ),
                           decoration: BoxDecoration(
-                            color: FigmaColors.bg(context).withValues(alpha: 0.55),
+                            color: FigmaColors.bg(context)
+                                .withValues(alpha: 0.55),
                             borderRadius: BorderRadius.circular(22),
-                            border: Border.all(color: FigmaColors.border(context)),
+                            border: Border.all(
+                              color: FigmaColors.border(context),
+                            ),
                           ),
                           child: Column(
                             children: [
@@ -498,10 +500,7 @@ class _ChartScreenState extends ConsumerState<ChartScreen> {
 
               // 6. FOOTER VERIFIKASI BMKG
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 18,
-                  vertical: 16,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 18, vertical: 16),
                 decoration: BoxDecoration(
                   color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(28),

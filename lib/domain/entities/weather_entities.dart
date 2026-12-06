@@ -126,9 +126,7 @@ class WeatherLocation {
     required double lon,
   }) {
     final prov = province.toLowerCase();
-    if (prov.contains('papua') ||
-        prov.contains('maluku') ||
-        lon >= 127.0) {
+    if (prov.contains('papua') || prov.contains('maluku') || lon >= 127.0) {
       return '+0900';
     }
     if (prov.contains('bali') ||

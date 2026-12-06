@@ -23,12 +23,14 @@ class WilayahDatabase {
     final existing = _database;
     if (existing != null && existing.isOpen) return existing;
 
-    _openingFuture ??= _openBundledDatabase().then((db) {
-      _database = db;
-      return db;
-    }).whenComplete(() {
-      _openingFuture = null;
-    });
+    _openingFuture ??= _openBundledDatabase()
+        .then((db) {
+          _database = db;
+          return db;
+        })
+        .whenComplete(() {
+          _openingFuture = null;
+        });
 
     return _openingFuture!;
   }

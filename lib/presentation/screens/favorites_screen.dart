@@ -24,13 +24,12 @@ class FavoritesScreen extends ConsumerWidget {
     final favoritesAsync = ref.watch(favoritesProvider);
     final settings =
         ref.watch(userSettingsProvider).value ?? const UserSettings();
-    final isOfflineMode =
-        ref.watch(weatherForecastProvider).value?.isOfflineMode ?? false;
+    final forecast = ref.watch(weatherForecastProvider).value;
+    final isOfflineMode = forecast?.isOfflineMode ?? false;
 
     return favoritesAsync.when(
-      loading: () => Center(
-        child: CircularProgressIndicator(color: FigmaColors.neonPink),
-      ),
+      loading: () =>
+          Center(child: CircularProgressIndicator(color: FigmaColors.neonPink)),
       error: (err, _) => Center(
         child: Text(
           'Gagal memuat daftar lokasi favorit: $err',
@@ -152,10 +151,7 @@ class FavoritesScreen extends ConsumerWidget {
 
               // 2. STATUS BAR: DATA ADM4 BMKG AKTIF | ONLINE
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 14,
-                  vertical: 12,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                 decoration: BoxDecoration(
                   color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(22),
@@ -201,16 +197,18 @@ class FavoritesScreen extends ConsumerWidget {
                         vertical: 4,
                       ),
                       decoration: BoxDecoration(
-                        color: (isOfflineMode
-                                ? FigmaColors.amberAccent
-                                : FigmaColors.cyanAccent)
-                            .withValues(alpha: 0.14),
+                        color:
+                            (isOfflineMode
+                                    ? FigmaColors.amberAccent
+                                    : FigmaColors.cyanAccent)
+                                .withValues(alpha: 0.14),
                         borderRadius: BorderRadius.circular(12),
                         border: Border.all(
-                          color: (isOfflineMode
-                                  ? FigmaColors.amberAccent
-                                  : FigmaColors.cyanAccent)
-                              .withValues(alpha: 0.35),
+                          color:
+                              (isOfflineMode
+                                      ? FigmaColors.amberAccent
+                                      : FigmaColors.cyanAccent)
+                                  .withValues(alpha: 0.35),
                         ),
                       ),
                       child: Text(
@@ -428,10 +426,7 @@ class FavoritesScreen extends ConsumerWidget {
 
               // 5. FOOTER SINKRONISASI LOKAL
               Container(
-                padding: EdgeInsets.symmetric(
-                  horizontal: 16,
-                  vertical: 16,
-                ),
+                padding: EdgeInsets.symmetric(horizontal: 16, vertical: 16),
                 decoration: BoxDecoration(
                   color: FigmaColors.surface(context),
                   borderRadius: BorderRadius.circular(28),
@@ -460,7 +455,9 @@ class FavoritesScreen extends ConsumerWidget {
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Waktu pembaruan terakhir: Hari ini, 09:30 WIB • ADM4 Palembang',
+                            forecast != null
+                                ? 'Pembaruan terakhir: ${WeatherFormatter.formatHourWithZone(forecast.fetchedAt, forecast.location.timezoneLabel)} • ${forecast.location.shortCityName}'
+                                : 'Menunggu sinkronisasi data BMKG...',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: FigmaColors.textSec(context),
@@ -561,8 +558,16 @@ class _FavoriteLocationCard extends StatelessWidget {
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
             colors: location.isPrimary
-                ? [FigmaColors.isDark(context) ? const Color(0xFF2B1934) : const Color(0xFFFFEBF4), FigmaColors.surface(context)]
-                : [FigmaColors.surfaceElev(context), FigmaColors.surface(context)],
+                ? [
+                    FigmaColors.isDark(context)
+                        ? const Color(0xFF2B1934)
+                        : const Color(0xFFFFEBF4),
+                    FigmaColors.surface(context),
+                  ]
+                : [
+                    FigmaColors.surfaceElev(context),
+                    FigmaColors.surface(context),
+                  ],
           ),
           borderRadius: BorderRadius.circular(30),
           border: Border.all(
@@ -579,10 +584,7 @@ class _FavoriteLocationCard extends StatelessWidget {
               children: [
                 if (location.isPrimary) ...[
                   Container(
-                    padding: EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
+                    padding: EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       gradient: FigmaColors.primaryPillGradient,
                       borderRadius: BorderRadius.circular(14),

@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/utils/weather_formatter.dart';
 import '../../domain/entities/location_and_settings.dart';
@@ -66,7 +67,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          // 1. HEADER: Badge PENGATURAN & v1.1.0 + Judul
+          // 1. HEADER: Badge PENGATURAN & v1.2.0 + Judul
           Row(
             children: [
               Container(
@@ -77,9 +78,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 decoration: BoxDecoration(
                   color: cyan.withValues(alpha: 0.14),
                   borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: cyan.withValues(alpha: 0.35),
-                  ),
+                  border: Border.all(color: cyan.withValues(alpha: 0.35)),
                 ),
                 child: Text(
                   'PENGATURAN',
@@ -103,7 +102,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   border: Border.all(color: border),
                 ),
                 child: Text(
-                  'v1.1.0',
+                  'v1.2.0',
                   style: TextStyle(
                     color: textSec,
                     fontSize: 10.5,
@@ -203,10 +202,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                         activeCardSubtitle,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(
-                          color: textSec,
-                          fontSize: 11.5,
-                        ),
+                        style: TextStyle(color: textSec, fontSize: 11.5),
                       ),
                     ],
                   ),
@@ -314,10 +310,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
 
                 // Switch Efek Cahaya Atmosferik
@@ -338,10 +331,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             'Frosted glass & pendar radar',
-                            style: TextStyle(
-                              color: textSec,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: textSec, fontSize: 12),
                           ),
                         ],
                       ),
@@ -379,10 +369,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               ),
               Text(
                 'Standar BMKG',
-                style: TextStyle(
-                  color: textSec,
-                  fontSize: 11,
-                ),
+                style: TextStyle(color: textSec, fontSize: 11),
               ),
             ],
           ),
@@ -399,11 +386,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 // Satuan Suhu
                 Row(
                   children: [
-                    Icon(
-                      Icons.thermostat_rounded,
-                      color: amber,
-                      size: 20,
-                    ),
+                    Icon(Icons.thermostat_rounded, color: amber, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -451,20 +434,13 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
 
                 // Kecepatan Angin (km/jam | knot | m/s)
                 Row(
                   children: [
-                    Icon(
-                      Icons.air_rounded,
-                      color: cyan,
-                      size: 20,
-                    ),
+                    Icon(Icons.air_rounded, color: cyan, size: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Text(
@@ -521,10 +497,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 ),
 
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
 
                 // Zona Waktu
@@ -617,10 +590,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   children: [
                     Text(
                       'Data Tersimpan',
-                      style: TextStyle(
-                        color: textSec,
-                        fontSize: 12.5,
-                      ),
+                      style: TextStyle(color: textSec, fontSize: 12.5),
                     ),
                     cacheStatsAsync.when(
                       loading: () => Text(
@@ -772,13 +742,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   letterSpacing: 0.8,
                 ),
               ),
-              Text(
-                'Resmi',
-                style: TextStyle(
-                  color: textSec,
-                  fontSize: 11,
-                ),
-              ),
+              Text('Resmi', style: TextStyle(color: textSec, fontSize: 11)),
             ],
           ),
           const SizedBox(height: 10),
@@ -822,55 +786,45 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                           const SizedBox(height: 2),
                           Text(
                             'api.bmkg.go.id (Data Terbuka)',
-                            style: TextStyle(
-                              color: cyan,
-                              fontSize: 12,
-                            ),
+                            style: TextStyle(color: cyan, fontSize: 12),
                           ),
                         ],
                       ),
                     ),
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(
-                        color: surfaceElev,
-                        shape: BoxShape.circle,
-                        border: Border.all(color: border),
-                      ),
-                      child: Icon(
-                        Icons.open_in_new_rounded,
-                        color: textSec,
-                        size: 16,
+                    GestureDetector(
+                      onTap: _openBmkgPortal,
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(
+                          color: surfaceElev,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: border),
+                        ),
+                        child: Icon(
+                          Icons.open_in_new_rounded,
+                          color: textSec,
+                          size: 16,
+                        ),
                       ),
                     ),
                   ],
                 ),
                 const SizedBox(height: 14),
-                Divider(
-                  color: border.withValues(alpha: 0.7),
-                  height: 1,
-                ),
+                Divider(color: border.withValues(alpha: 0.7), height: 1),
                 const SizedBox(height: 14),
                 Row(
                   children: [
-                    Icon(
-                      Icons.info_outline_rounded,
-                      color: textSec,
-                      size: 18,
-                    ),
+                    Icon(Icons.info_outline_rounded, color: textSec, size: 18),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         'Aplikasi Cuaca Indonesia',
-                        style: TextStyle(
-                          color: textSec,
-                          fontSize: 12.5,
-                        ),
+                        style: TextStyle(color: textSec, fontSize: 12.5),
                       ),
                     ),
                     Text(
-                      'v1.1.0 • ADM4 MVP',
+                      'v1.2.0 • Rilis Final',
                       style: TextStyle(
                         color: textPrim,
                         fontSize: 12,
@@ -902,10 +856,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                 Text(
                   'Prakiraan cuaca maritim & daratan berbasis data publik',
                   textAlign: TextAlign.center,
-                  style: TextStyle(
-                    color: textSec,
-                    fontSize: 11,
-                  ),
+                  style: TextStyle(color: textSec, fontSize: 11),
                 ),
               ],
             ),
@@ -991,21 +942,44 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
       );
     }
   }
+
+  Future<void> _openBmkgPortal() async {
+    final uri = Uri.parse('https://data.bmkg.go.id');
+    try {
+      final launched = await launchUrl(
+        uri,
+        mode: LaunchMode.externalApplication,
+      );
+      if (!launched && mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Tidak dapat membuka portal data.bmkg.go.id.'),
+          ),
+        );
+      }
+    } catch (_) {
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          const SnackBar(
+            content: Text('Gagal membuka browser untuk portal BMKG.'),
+          ),
+        );
+      }
+    }
+  }
 }
 
 class _ConnectionTestResultCard extends StatelessWidget {
   final ({bool isConnected, int latencyMs, String message}) result;
   final DateTime? testedAt;
 
-  const _ConnectionTestResultCard({
-    required this.result,
-    this.testedAt,
-  });
+  const _ConnectionTestResultCard({required this.result, this.testedAt});
 
   @override
   Widget build(BuildContext context) {
-    final accent =
-        result.isConnected ? FigmaColors.greenAccent : FigmaColors.neonCoral;
+    final accent = result.isConnected
+        ? FigmaColors.greenAccent
+        : FigmaColors.neonCoral;
     final statusTitle = result.isConnected
         ? 'Status Server BMKG: Aktif'
         : 'Status Server BMKG: Tidak Terhubung';

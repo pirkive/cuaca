@@ -36,6 +36,7 @@ dev_dependencies:
   flutter_lints: ^6.0.0
   mocktail: ^1.0.5
   sqlite3: ^3.1.4
+  flutter_launcher_icons: ^0.14.4
 
 flutter:
   uses-material-design: true
@@ -57,3 +58,10 @@ flutter:
           weight: 600
         - asset: assets/fonts/Inter_18pt-Bold.ttf
           weight: 700
+
+flutter_launcher_icons:
+  android: true
+  ios: false
+  image_path: "assets/icons/app_icon.jpg"
+  adaptive_icon_background: "#131722"
+  adaptive_icon_foreground: "assets/icons/app_icon.jpg"

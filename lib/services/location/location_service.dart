@@ -11,7 +11,10 @@ import '../../core/error/app_error.dart';
 import '../../data/local/wilayah_database.dart';
 import '../../domain/entities/location_and_settings.dart';
 
-typedef PlacemarkLookup = Future<List<Placemark>> Function(double lat, double lon);
+typedef PlacemarkLookup = Future<List<Placemark>> Function(
+  double lat,
+  double lon,
+);
 
 class LocationService {
   final WilayahDatabase _wilayahDb;
@@ -27,9 +30,8 @@ class LocationService {
     double lat,
     double lon,
   ) {
-    return Geocoding(
-      locale: const Locale('id', 'ID'),
-    ).placemarkFromCoordinates(lat, lon);
+    return Geocoding(locale: const Locale('id', 'ID'))
+        .placemarkFromCoordinates(lat, lon);
   }
 
   /// Dataset kelurahan Palembang & kota besar Indonesia (fallback jika wilayah.sqlite belum tersedia)
@@ -295,10 +297,7 @@ class LocationService {
     final cleaned = text
         .trim()
         .toLowerCase()
-        .replaceFirst(
-          RegExp(r'^(kelurahan|kel\.|desa|kecamatan|kec\.)\s+'),
-          '',
-        )
+        .replaceFirst(RegExp(r'^(kelurahan|kel\.|desa|kecamatan|kec\.)\s+'), '')
         .trim();
     return cleaned.isNotEmpty ? cleaned : text.trim().toLowerCase();
   }
@@ -328,8 +327,7 @@ class LocationService {
     if (!status.isGranted && !status.isLimited) {
       throw const AppError(
         type: AppErrorType.locationPermissionDenied,
-        message:
-            'Tanpa lokasi, kami tidak bisa menampilkan cuaca di sekitarmu. Kamu tetap bisa memilih lokasi manual.',
+        message: 'Tanpa lokasi, kami tidak bisa menampilkan cuaca di sekitarmu. Kamu tetap bisa memilih lokasi manual.',
       );
     }
 
