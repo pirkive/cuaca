@@ -24,8 +24,8 @@ class FavoritesScreen extends ConsumerWidget {
     final favoritesAsync = ref.watch(favoritesProvider);
     final settings =
         ref.watch(userSettingsProvider).value ?? const UserSettings();
-    final isOfflineMode =
-        ref.watch(weatherForecastProvider).value?.isOfflineMode ?? false;
+    final forecast = ref.watch(weatherForecastProvider).value;
+    final isOfflineMode = forecast?.isOfflineMode ?? false;
 
     return favoritesAsync.when(
       loading: () => Center(
@@ -460,7 +460,9 @@ class FavoritesScreen extends ConsumerWidget {
                           ),
                           SizedBox(height: 4),
                           Text(
-                            'Waktu pembaruan terakhir: Hari ini, 09:30 WIB • ADM4 Palembang',
+                            forecast != null
+                                ? 'Pembaruan terakhir: ${WeatherFormatter.formatHourWithZone(forecast.fetchedAt, forecast.location.timezoneLabel)} • ${forecast.location.shortCityName}'
+                                : 'Menunggu sinkronisasi data BMKG...',
                             textAlign: TextAlign.center,
                             style: TextStyle(
                               color: FigmaColors.textSec(context),
